@@ -1,0 +1,67 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --gallery-wall: #FAFAFA;
+    --plinth-white: #FFFFFF;
+    --ink-black: #111111;
+    --graphite: #525252;
+    --stone-rule: #E5E5E5;
+  }
+
+  html {
+    scroll-behavior: smooth;
+    font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+    background-color: #FAFAFA;
+    color: #111111;
+  }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background-color: #FAFAFA;
+    color: #111111;
+    font-feature-settings: "kern" 1, "liga" 1;
+  }
+
+  h1, h2, h3, .font-editorial {
+    font-family: 'Cormorant Garamond', Georgia, Cambria, serif;
+    font-weight: 400;
+    letter-spacing: -0.015em;
+  }
+
+  :focus-visible {
+    outline: 1.5px solid #111111;
+    outline-offset: 2px;
+  }
+}
+
+@layer utilities {
+  .hairline {
+    border-color: #E5E5E5;
+  }
+  .museum-plate {
+    background-color: #FFFFFF;
+    border: 1px solid #E5E5E5;
+  }
+  .editorial-measure {
+    max-width: 66ch;
+  }
+}
+
+/* Custom subtle scrollbars */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: #FAFAFA;
+}
+::-webkit-scrollbar-thumb {
+  background: #D4D4D4;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #A3A3A3;
+}

@@ -1,0 +1,840 @@
+import { isSupabaseConfigured, supabase } from '@/lib/supabase';
+import {
+  SEED_ARTISTS,
+  SEED_CATALOGUE,
+  SEED_EXHIBITIONS,
+  SEED_ORDERS,
+  SEED_PROJECTS,
+  SEED_SUBMISSIONS,
+  SEED_SUBSCRIBERS,
+} from '@/data/seedData';
+import { generateOrderReference, getSiteOrigin } from '@/lib/utils';
+import type {
+  Artist,
+  ArtistSubmission,
+  CatalogueCategory,
+  CatalogueItem,
+  CatalogueStatus,
+  ChannelSubscriber,
+  DeliveryMethod,
+  Exhibition,
+  FulfillmentStatus,
+  Order,
+  StudioProject,
+  SubmissionMethod,
+} from '@/types/database';
+
+// -----------------------------------------------------------------------------
+// LocalStorage fallback store (used only when VITE_SUPABASE_URL is not yet set)
+// -----------------------------------------------------------------------------
+
+const STORAGE_PREFIX = 'ossp_store_v1_';
+
+function readLocal<T extends { id?: string }>(key: string, seed: T[]): T[] {
+  try {
+    const raw = localStorage.getItem(STORAGE_PREFIX + key);
+    if (!raw) {
+      localStorage.setItem(STORAGE_PREFIX + key, JSON.stringify(seed));
+      return [...seed];
+    }
+    const parsed = JSON.parse(raw) as T[];
+    // One-time sync for newly introduced seed items in existing preview sessions
+    if (key === 'catalogue_items') {
+      const syncFlag = `${STORAGE_PREFIX}synced_umphakathi_tee`;
+      if (!localStorage.getItem(syncFlag)) {
+        const tee = seed.find((item) => item.id === 'cat-umphakathi-tee');
+        if (tee && !parsed.some((item) => item.id === 'cat-umphakathi-tee')) {
+          const updated = [tee, ...parsed];
+          localStorage.setItem(STORAGE_PREFIX + key, JSON.stringify(updated));
+          localStorage.setItem(syncFlag, '1');
+          return updated;
+        }
+        localStorage.setItem(syncFlag, '1');
+      }
+    }
+    return parsed;
+  } catch {
+    return [...seed];
+  }
+}
+
+function writeLocal<T>(key: string, items: T[]): void {
+  try {
+    localStorage.setItem(STORAGE_PREFIX + key, JSON.stringify(items));
+  } catch {
+    // ignore storage quota errors
+  }
+}
+
+function makeUuid(): string {
+  if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
+    return crypto.randomUUID();
+  }
+  return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, (c) => {
+    const r = (Math.random() * 16) | 0;
+    const v = c === 'x' ? r : (r & 0x3) | 0x8;
+    return v.toString(16);
+  });
+}
+
+async function fileToDataUrl(file: File): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(String(reader.result));
+    reader.onerror = () => reject(new Error('Failed to read file'));
+    reader.readAsDataURL(file);
+  });
+}
+
+// -----------------------------------------------------------------------------
+// Storage Uploads (studio-media | artist-submissions | brand-assets)
+// -----------------------------------------------------------------------------
+
+export async function uploadStorageFile(
+  bucket: 'studio-media' | 'artist-submissions' | 'brand-assets',
+  file: File,
+  folder = 'uploads'
+): Promise<string> {
+  if (supabase) {
+    const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, '_');
+    const path = `${folder}/${Date.now()}-${safeName}`;
+    const { error } = await supabase.storage.from(bucket).upload(path, file, {
+      cacheControl: '3600',
+      upsert: false,
+    });
+    if (error) throw new Error(`Storage upload failed (${bucket}): ${error.message}`);
+    const { data } = supabase.storage.from(bucket).getPublicUrl(path);
+    return data.publicUrl;
+  }
+  return fileToDataUrl(file);
+}
+
+// -----------------------------------------------------------------------------
+// Transactional Email Dispatch (Supabase Edge Function: send-email)
+// -----------------------------------------------------------------------------
+
+async function triggerEmailFunction(type: string, data: Record<string, unknown>): Promise<void> {
+  if (!supabase) return;
+  try {
+    await supabase.functions.invoke('send-email', {
+      body: { type, data },
+    });
+  } catch (err) {
+    console.warn('[OSSP] send-email edge function unavailable or unconfigured:', err);
+  }
+}
+
+// -----------------------------------------------------------------------------
+// CATALOGUE ITEMS (Artworks, Merchandise & Products)
+// -----------------------------------------------------------------------------
+
+export async function fetchCatalogueItems(): Promise<CatalogueItem[]> {
+  if (supabase) {
+    const { data, error } = await supabase
+      .from('catalogue_items')
+      .select('*')
+      .order('featured', { ascending: false })
+      .order('created_at', { ascending: false });
+    if (error) throw error;
+    return (data as CatalogueItem[]) ?? [];
+  }
+  return readLocal<CatalogueItem>('catalogue_items', SEED_CATALOGUE);
+}
+
+export async function createCatalogueItem(
+  payload: Omit<CatalogueItem, 'id' | 'created_at' | 'updated_at'>
+): Promise<CatalogueItem> {
+  if (supabase) {
+    const { data, error } = await supabase
+      .from('catalogue_items')
+      .insert(payload)
+      .select('*')
+      .single();
+    if (error) throw error;
+    return data as CatalogueItem;
+  }
+  const items = readLocal<CatalogueItem>('catalogue_items', SEED_CATALOGUE);
+  const created: CatalogueItem = {
+    ...payload,
+    id: makeUuid(),
+    created_at: new Date().toISOString(),
+  };
+  writeLocal('catalogue_items', [created, ...items]);
+  return created;
+}
+
+export async function updateCatalogueItem(
+  id: string,
+  updates: Partial<CatalogueItem>
+): Promise<CatalogueItem> {
+  if (supabase) {
+    const { data, error } = await supabase
+      .from('catalogue_items')
+      .update(updates)
+      .eq('id', id)
+      .select('*')
+      .single();
+    if (error) throw error;
+    return data as CatalogueItem;
+  }
+  const items = readLocal<CatalogueItem>('catalogue_items', SEED_CATALOGUE);
+  let updatedItem: CatalogueItem | null = null;
+  const next = items.map((item) => {
+    if (item.id === id) {
+      updatedItem = { ...item, ...updates, updated_at: new Date().toISOString() };
+      return updatedItem;
+    }
+    return item;
+  });
+  writeLocal('catalogue_items', next);
+  if (!updatedItem) throw new Error('Item not found');
+  return updatedItem;
+}
+
+export async function deleteCatalogueItem(id: string): Promise<void> {
+  if (supabase) {
+    const { error } = await supabase.from('catalogue_items').delete().eq('id', id);
+    if (error) throw error;
+    return;
+  }
+  const items = readLocal<CatalogueItem>('catalogue_items', SEED_CATALOGUE);
+  writeLocal(
+    'catalogue_items',
+    items.filter((i) => i.id !== id)
+  );
+}
+
+// -----------------------------------------------------------------------------
+// EXHIBITIONS
+// -----------------------------------------------------------------------------
+
+export async function fetchExhibitions(): Promise<Exhibition[]> {
+  if (supabase) {
+    const { data, error } = await supabase
+      .from('exhibitions')
+      .select('*')
+      .order('created_at', { ascending: false });
+    if (error) throw error;
+    return (data as Exhibition[]) ?? [];
+  }
+  return readLocal<Exhibition>('exhibitions', SEED_EXHIBITIONS);
+}
+
+export async function createExhibition(
+  payload: Omit<Exhibition, 'id' | 'created_at'>
+): Promise<Exhibition> {
+  if (supabase) {
+    const { data, error } = await supabase
+      .from('exhibitions')
+      .insert(payload)
+      .select('*')
+      .single();
+    if (error) throw error;
+    return data as Exhibition;
+  }
+  const items = readLocal<Exhibition>('exhibitions', SEED_EXHIBITIONS);
+  const created: Exhibition = { ...payload, id: makeUuid(), created_at: new Date().toISOString() };
+  writeLocal('exhibitions', [created, ...items]);
+  return created;
+}
+
+export async function updateExhibition(
+  id: string,
+  updates: Partial<Exhibition>
+): Promise<Exhibition> {
+  if (supabase) {
+    const { data, error } = await supabase
+      .from('exhibitions')
+      .update(updates)
+      .eq('id', id)
+      .select('*')
+      .single();
+    if (error) throw error;
+    return data as Exhibition;
+  }
+  const items = readLocal<Exhibition>('exhibitions', SEED_EXHIBITIONS);
+  let updated: Exhibition | null = null;
+  const next = items.map((e) => {
+    if (e.id === id) {
+      updated = { ...e, ...updates };
+      return updated;
+    }
+    return e;
+  });
+  writeLocal('exhibitions', next);
+  if (!updated) throw new Error('Exhibition not found');
+  return updated;
+}
+
+export async function deleteExhibition(id: string): Promise<void> {
+  if (supabase) {
+    const { error } = await supabase.from('exhibitions').delete().eq('id', id);
+    if (error) throw error;
+    return;
+  }
+  const items = readLocal<Exhibition>('exhibitions', SEED_EXHIBITIONS);
+  writeLocal(
+    'exhibitions',
+    items.filter((e) => e.id !== id)
+  );
+}
+
+// -----------------------------------------------------------------------------
+// PROJECTS & PLAYSHOPS
+// -----------------------------------------------------------------------------
+
+export async function fetchProjects(): Promise<StudioProject[]> {
+  if (supabase) {
+    const { data, error } = await supabase
+      .from('projects')
+      .select('*')
+      .order('sequence_number', { ascending: true });
+    if (error) throw error;
+    return (data as StudioProject[]) ?? [];
+  }
+  return readLocal<StudioProject>('projects', SEED_PROJECTS).sort(
+    (a, b) => a.sequence_number - b.sequence_number
+  );
+}
+
+export async function createProject(
+  payload: Omit<StudioProject, 'id' | 'created_at'>
+): Promise<StudioProject> {
+  if (supabase) {
+    const { data, error } = await supabase.from('projects').insert(payload).select('*').single();
+    if (error) throw error;
+    return data as StudioProject;
+  }
+  const items = readLocal<StudioProject>('projects', SEED_PROJECTS);
+  const created: StudioProject = { ...payload, id: makeUuid(), created_at: new Date().toISOString() };
+  writeLocal('projects', [...items, created]);
+  return created;
+}
+
+export async function updateProject(
+  id: string,
+  updates: Partial<StudioProject>
+): Promise<StudioProject> {
+  if (supabase) {
+    const { data, error } = await supabase
+      .from('projects')
+      .update(updates)
+      .eq('id', id)
+      .select('*')
+      .single();
+    if (error) throw error;
+    return data as StudioProject;
+  }
+  const items = readLocal<StudioProject>('projects', SEED_PROJECTS);
+  let updated: StudioProject | null = null;
+  const next = items.map((p) => {
+    if (p.id === id) {
+      updated = { ...p, ...updates };
+      return updated;
+    }
+    return p;
+  });
+  writeLocal('projects', next);
+  if (!updated) throw new Error('Project not found');
+  return updated;
+}
+
+export async function deleteProject(id: string): Promise<void> {
+  if (supabase) {
+    const { error } = await supabase.from('projects').delete().eq('id', id);
+    if (error) throw error;
+    return;
+  }
+  const items = readLocal<StudioProject>('projects', SEED_PROJECTS);
+  writeLocal(
+    'projects',
+    items.filter((p) => p.id !== id)
+  );
+}
+
+// -----------------------------------------------------------------------------
+// ARTISTS DIRECTORY
+// -----------------------------------------------------------------------------
+
+export async function fetchArtists(): Promise<Artist[]> {
+  if (supabase) {
+    const { data, error } = await supabase
+      .from('artists')
+      .select('*')
+      .order('sort_order', { ascending: true });
+    if (error) throw error;
+    return (data as Artist[]) ?? [];
+  }
+  return readLocal<Artist>('artists', SEED_ARTISTS).sort((a, b) => a.sort_order - b.sort_order);
+}
+
+// -----------------------------------------------------------------------------
+// WORKFLOW C: ARTIST SUBMISSIONS (Digital & Physical)
+// -----------------------------------------------------------------------------
+
+export interface CreateSubmissionInput {
+  artist_name: string;
+  artist_email: string;
+  artist_phone: string;
+  artwork_title: string;
+  medium_dimensions: string;
+  proposed_price_zar: number;
+  description: string;
+  submission_method: SubmissionMethod;
+  artwork_file_url: string;
+  preferred_dropoff_date?: string;
+  dropoff_notes?: string;
+}
+
+export async function fetchArtistSubmissions(): Promise<ArtistSubmission[]> {
+  if (supabase) {
+    const { data, error } = await supabase
+      .from('artist_submissions')
+      .select('*')
+      .order('created_at', { ascending: false });
+    if (error) throw error;
+    return (data as ArtistSubmission[]) ?? [];
+  }
+  return readLocal<ArtistSubmission>('artist_submissions', SEED_SUBMISSIONS);
+}
+
+export async function submitArtistWork(input: CreateSubmissionInput): Promise<ArtistSubmission> {
+  const rowPayload = {
+    artist_name: input.artist_name.trim(),
+    artist_email: input.artist_email.trim(),
+    artist_phone: input.artist_phone.trim(),
+    artwork_title: input.artwork_title.trim(),
+    medium_dimensions: input.medium_dimensions.trim(),
+    proposed_price_zar: Number(input.proposed_price_zar || 0),
+    description: input.description.trim(),
+    submission_method: input.submission_method,
+    artwork_file_url: input.artwork_file_url,
+    preferred_dropoff_date: input.preferred_dropoff_date?.trim() || '',
+    dropoff_notes: input.dropoff_notes?.trim() || '',
+    review_status: 'pending' as const,
+  };
+
+  let created: ArtistSubmission;
+
+  if (supabase) {
+    const { data, error } = await supabase
+      .from('artist_submissions')
+      .insert(rowPayload)
+      .select('*')
+      .single();
+    if (error) throw error;
+    created = data as ArtistSubmission;
+  } else {
+    const existing = readLocal<ArtistSubmission>('artist_submissions', SEED_SUBMISSIONS);
+    created = {
+      ...rowPayload,
+      id: makeUuid(),
+      published_catalogue_item_id: null,
+      created_at: new Date().toISOString(),
+    };
+    writeLocal('artist_submissions', [created, ...existing]);
+  }
+
+  // Trigger automated Submission Receipt Email to artist + admin alert to ogseshabela@gmail.com
+  await triggerEmailFunction('submission_receipt', {
+    artistName: created.artist_name,
+    artistEmail: created.artist_email,
+    artistPhone: created.artist_phone,
+    artworkTitle: created.artwork_title,
+    mediumDimensions: created.medium_dimensions,
+    proposedPriceZar: created.proposed_price_zar,
+    submissionMethod: created.submission_method,
+    preferredDropoffDate: created.preferred_dropoff_date,
+  });
+
+  return created;
+}
+
+export async function approveAndPublishSubmission(
+  submission: ArtistSubmission,
+  category: CatalogueCategory = 'artwork'
+): Promise<{ submission: ArtistSubmission; catalogueItem: CatalogueItem }> {
+  const [mediumPart, dimensionsPart] = submission.medium_dimensions.includes('·')
+    ? submission.medium_dimensions.split('·').map((s) => s.trim())
+    : [submission.medium_dimensions, ''];
+
+  const catalogueItem = await createCatalogueItem({
+    title: submission.artwork_title,
+    category,
+    artist_name: submission.artist_name,
+    price_zar: Number(submission.proposed_price_zar || 0),
+    medium: mediumPart || submission.medium_dimensions,
+    dimensions: dimensionsPart || '',
+    year: String(new Date().getFullYear()),
+    edition: 'Unique original work',
+    description: submission.description,
+    image_url: submission.artwork_file_url || '/assets/artworks/asina-mali-supermarket.jpg',
+    status: 'available',
+    featured: false,
+  });
+
+  let updatedSubmission: ArtistSubmission;
+  if (supabase) {
+    const { data, error } = await supabase
+      .from('artist_submissions')
+      .update({
+        review_status: 'published',
+        published_catalogue_item_id: catalogueItem.id,
+      })
+      .eq('id', submission.id)
+      .select('*')
+      .single();
+    if (error) throw error;
+    updatedSubmission = data as ArtistSubmission;
+  } else {
+    const list = readLocal<ArtistSubmission>('artist_submissions', SEED_SUBMISSIONS);
+    updatedSubmission = {
+      ...submission,
+      review_status: 'published',
+      published_catalogue_item_id: catalogueItem.id,
+    };
+    writeLocal(
+      'artist_submissions',
+      list.map((s) => (s.id === submission.id ? updatedSubmission : s))
+    );
+  }
+
+  await triggerEmailFunction('submission_published', {
+    artistName: submission.artist_name,
+    artistEmail: submission.artist_email,
+    artworkTitle: submission.artwork_title,
+    siteUrl: getSiteOrigin(),
+  });
+
+  return { submission: updatedSubmission, catalogueItem };
+}
+
+export async function updateSubmissionStatus(
+  id: string,
+  review_status: ArtistSubmission['review_status']
+): Promise<void> {
+  if (supabase) {
+    const { error } = await supabase
+      .from('artist_submissions')
+      .update({ review_status })
+      .eq('id', id);
+    if (error) throw error;
+    return;
+  }
+  const list = readLocal<ArtistSubmission>('artist_submissions', SEED_SUBMISSIONS);
+  writeLocal(
+    'artist_submissions',
+    list.map((s) => (s.id === id ? { ...s, review_status } : s))
+  );
+}
+
+// -----------------------------------------------------------------------------
+// WORKFLOW B: STUDIO CHANNEL SUBSCRIPTION, BROADCAST & ONE-CLICK UNSUBSCRIBE
+// -----------------------------------------------------------------------------
+
+export async function subscribeToStudioChannel(
+  email: string,
+  fullName = '',
+  source = 'website'
+): Promise<ChannelSubscriber> {
+  const cleanEmail = email.trim().toLowerCase();
+  let subscriber: ChannelSubscriber;
+
+  if (supabase) {
+    const { data, error } = await supabase.rpc('subscribe_to_channel', {
+      p_email: cleanEmail,
+      p_full_name: fullName.trim(),
+      p_source: source,
+    });
+    if (error) throw error;
+    const row = Array.isArray(data) ? data[0] : data;
+    subscriber = {
+      id: row.id,
+      email: row.email,
+      full_name: row.full_name || '',
+      source,
+      is_subscribed: row.is_subscribed,
+      unsubscribe_token: row.unsubscribe_token,
+      subscribed_at: new Date().toISOString(),
+      unsubscribed_at: null,
+    };
+  } else {
+    const list = readLocal<ChannelSubscriber>('channel_subscribers', SEED_SUBSCRIBERS);
+    const existing = list.find((s) => s.email.toLowerCase() === cleanEmail);
+    if (existing) {
+      subscriber = {
+        ...existing,
+        full_name: fullName.trim() || existing.full_name,
+        is_subscribed: true,
+        unsubscribed_at: null,
+        subscribed_at: new Date().toISOString(),
+      };
+      writeLocal(
+        'channel_subscribers',
+        list.map((s) => (s.id === existing.id ? subscriber : s))
+      );
+    } else {
+      subscriber = {
+        id: makeUuid(),
+        email: cleanEmail,
+        full_name: fullName.trim(),
+        source,
+        is_subscribed: true,
+        unsubscribe_token: makeUuid(),
+        subscribed_at: new Date().toISOString(),
+        unsubscribed_at: null,
+      };
+      writeLocal('channel_subscribers', [subscriber, ...list]);
+    }
+  }
+
+  await triggerEmailFunction('channel_welcome', {
+    email: subscriber.email,
+    fullName: subscriber.full_name,
+    unsubscribeToken: subscriber.unsubscribe_token,
+    siteUrl: getSiteOrigin(),
+  });
+
+  return subscriber;
+}
+
+export async function unsubscribeByToken(
+  token: string
+): Promise<{ email: string; is_subscribed: boolean } | null> {
+  if (supabase) {
+    const { data, error } = await supabase.rpc('unsubscribe_by_token', { p_token: token });
+    if (error) throw error;
+    const row = Array.isArray(data) ? data[0] : data;
+    return row ? { email: row.email, is_subscribed: row.is_subscribed } : null;
+  }
+  const list = readLocal<ChannelSubscriber>('channel_subscribers', SEED_SUBSCRIBERS);
+  const found = list.find((s) => s.unsubscribe_token === token);
+  if (!found) return null;
+  const updated: ChannelSubscriber = {
+    ...found,
+    is_subscribed: false,
+    unsubscribed_at: new Date().toISOString(),
+  };
+  writeLocal(
+    'channel_subscribers',
+    list.map((s) => (s.id === found.id ? updated : s))
+  );
+  return { email: updated.email, is_subscribed: false };
+}
+
+export async function resubscribeByToken(
+  token: string
+): Promise<{ email: string; is_subscribed: boolean } | null> {
+  if (supabase) {
+    const { data, error } = await supabase.rpc('resubscribe_by_token', { p_token: token });
+    if (error) throw error;
+    const row = Array.isArray(data) ? data[0] : data;
+    return row ? { email: row.email, is_subscribed: row.is_subscribed } : null;
+  }
+  const list = readLocal<ChannelSubscriber>('channel_subscribers', SEED_SUBSCRIBERS);
+  const found = list.find((s) => s.unsubscribe_token === token);
+  if (!found) return null;
+  const updated: ChannelSubscriber = {
+    ...found,
+    is_subscribed: true,
+    unsubscribed_at: null,
+    subscribed_at: new Date().toISOString(),
+  };
+  writeLocal(
+    'channel_subscribers',
+    list.map((s) => (s.id === found.id ? updated : s))
+  );
+  return { email: updated.email, is_subscribed: true };
+}
+
+export async function fetchSubscribers(): Promise<ChannelSubscriber[]> {
+  if (supabase) {
+    const { data, error } = await supabase
+      .from('channel_subscribers')
+      .select('*')
+      .order('subscribed_at', { ascending: false });
+    if (error) throw error;
+    return (data as ChannelSubscriber[]) ?? [];
+  }
+  return readLocal<ChannelSubscriber>('channel_subscribers', SEED_SUBSCRIBERS);
+}
+
+export async function sendChannelBroadcast(payload: {
+  subject: string;
+  headline: string;
+  message: string;
+  featuredUrl?: string;
+}): Promise<{ sentCount: number; totalActive: number }> {
+  if (supabase) {
+    const { data, error } = await supabase.functions.invoke('broadcast-channel', {
+      body: { ...payload, siteUrl: getSiteOrigin() },
+    });
+    if (error) throw error;
+    return {
+      sentCount: data?.sentCount ?? 0,
+      totalActive: data?.totalActive ?? 0,
+    };
+  }
+  const active = readLocal<ChannelSubscriber>('channel_subscribers', SEED_SUBSCRIBERS).filter(
+    (s) => s.is_subscribed
+  );
+  return { sentCount: active.length, totalActive: active.length };
+}
+
+// -----------------------------------------------------------------------------
+// WORKFLOW A: BUYER PURCHASE, PAYMENT GATEWAY & INVENTORY LOCK
+// -----------------------------------------------------------------------------
+
+export interface CreateOrderInput {
+  item: CatalogueItem;
+  buyer_name: string;
+  buyer_email: string;
+  buyer_phone: string;
+  delivery_method: DeliveryMethod;
+  shipping_address?: string;
+  payment_gateway?: string;
+}
+
+export async function createPendingOrder(input: CreateOrderInput): Promise<Order> {
+  const orderPayload = {
+    order_reference: generateOrderReference(),
+    catalogue_item_id: input.item.id,
+    item_title: input.item.title,
+    item_type: input.item.category,
+    artist_name: input.item.artist_name,
+    amount_zar: input.item.price_zar,
+    buyer_name: input.buyer_name.trim(),
+    buyer_email: input.buyer_email.trim(),
+    buyer_phone: input.buyer_phone.trim(),
+    delivery_method: input.delivery_method,
+    shipping_address:
+      input.delivery_method === 'nationwide_courier' ? (input.shipping_address || '').trim() : '',
+    payment_gateway: input.payment_gateway || 'payfast',
+    payment_reference: '',
+    payment_status: 'pending' as const,
+    fulfillment_status: 'unfulfilled' as const,
+  };
+
+  if (supabase) {
+    const { data, error } = await supabase.from('orders').insert(orderPayload).select('*').single();
+    if (error) throw error;
+    return data as Order;
+  }
+
+  const orders = readLocal<Order>('orders', SEED_ORDERS);
+  const created: Order = {
+    ...orderPayload,
+    id: makeUuid(),
+    created_at: new Date().toISOString(),
+    paid_at: null,
+  };
+  writeLocal('orders', [created, ...orders]);
+  return created;
+}
+
+export async function confirmOrderPayment(
+  order: Order,
+  paymentReference = `STG-${Date.now()}`
+): Promise<Order> {
+  if (supabase) {
+    // Prefer calling the payment-webhook Edge Function so payment confirmation,
+    // artwork lock ('sold'), and buyer/admin emails execute atomically server-side.
+    const { data: fnData, error: fnErr } = await supabase.functions.invoke('payment-webhook', {
+      body: {
+        orderId: order.id,
+        paymentReference,
+        status: 'paid',
+      },
+    });
+    if (!fnErr && fnData?.order) {
+      return fnData.order as Order;
+    }
+
+    // Fallback to direct RPC + send-email if Edge Function isn't deployed yet
+    const { data: rpcOrder, error: rpcErr } = await supabase.rpc('confirm_order_payment', {
+      p_order_id: order.id,
+      p_payment_reference: paymentReference,
+    });
+    if (rpcErr) throw rpcErr;
+
+    await triggerEmailFunction('order_confirmation', {
+      orderReference: order.order_reference,
+      itemTitle: order.item_title,
+      itemType: order.item_type,
+      amountZar: order.amount_zar,
+      buyerName: order.buyer_name,
+      buyerEmail: order.buyer_email,
+      buyerPhone: order.buyer_phone,
+      deliveryMethod: order.delivery_method,
+      shippingAddress: order.shipping_address,
+    });
+    return rpcOrder as Order;
+  }
+
+  // Local fallback: mark order paid AND lock unique artwork to 'sold'
+  const orders = readLocal<Order>('orders', SEED_ORDERS);
+  const confirmed: Order = {
+    ...order,
+    payment_status: 'paid',
+    payment_reference: paymentReference,
+    paid_at: new Date().toISOString(),
+  };
+  writeLocal(
+    'orders',
+    orders.map((o) => (o.id === order.id ? confirmed : o))
+  );
+
+  if (order.item_type === 'artwork' && order.catalogue_item_id) {
+    const catalogue = readLocal<CatalogueItem>('catalogue_items', SEED_CATALOGUE);
+    writeLocal(
+      'catalogue_items',
+      catalogue.map((c) =>
+        c.id === order.catalogue_item_id ? { ...c, status: 'sold' as CatalogueStatus } : c
+      )
+    );
+  }
+
+  return confirmed;
+}
+
+export async function fetchOrders(): Promise<Order[]> {
+  if (supabase) {
+    const { data, error } = await supabase
+      .from('orders')
+      .select('*')
+      .order('created_at', { ascending: false });
+    if (error) throw error;
+    return (data as Order[]) ?? [];
+  }
+  return readLocal<Order>('orders', SEED_ORDERS);
+}
+
+export async function updateOrderFulfillment(
+  orderId: string,
+  fulfillment_status: FulfillmentStatus
+): Promise<Order> {
+  if (supabase) {
+    const { data, error } = await supabase
+      .from('orders')
+      .update({ fulfillment_status })
+      .eq('id', orderId)
+      .select('*')
+      .single();
+    if (error) throw error;
+    return data as Order;
+  }
+  const orders = readLocal<Order>('orders', SEED_ORDERS);
+  let updated: Order | null = null;
+  const next = orders.map((o) => {
+    if (o.id === orderId) {
+      updated = { ...o, fulfillment_status };
+      return updated;
+    }
+    return o;
+  });
+  writeLocal('orders', next);
+  if (!updated) throw new Error('Order not found');
+  return updated;
+}
+
+export { isSupabaseConfigured };
