@@ -130,13 +130,19 @@ async function triggerEmailFunction(type: string, data: Record<string, unknown>)
 
 export async function fetchCatalogueItems(): Promise<CatalogueItem[]> {
   if (supabase) {
-    const { data, error } = await supabase
-      .from('catalogue_items')
-      .select('*')
-      .order('featured', { ascending: false })
-      .order('created_at', { ascending: false });
-    if (error) throw error;
-    return (data as CatalogueItem[]) ?? [];
+    try {
+      const { data, error } = await supabase
+        .from('catalogue_items')
+        .select('*')
+        .order('created_at', { ascending: false });
+      if (!error && data && data.length > 0) {
+        return (data as CatalogueItem[]).sort(
+          (a, b) => Number(Boolean(b.featured)) - Number(Boolean(a.featured))
+        );
+      }
+    } catch (err) {
+      console.warn('[OSSP] Falling back to studio seed catalogue:', err);
+    }
   }
   return readLocal<CatalogueItem>('catalogue_items', SEED_CATALOGUE);
 }
@@ -210,12 +216,17 @@ export async function deleteCatalogueItem(id: string): Promise<void> {
 
 export async function fetchExhibitions(): Promise<Exhibition[]> {
   if (supabase) {
-    const { data, error } = await supabase
-      .from('exhibitions')
-      .select('*')
-      .order('created_at', { ascending: false });
-    if (error) throw error;
-    return (data as Exhibition[]) ?? [];
+    try {
+      const { data, error } = await supabase
+        .from('exhibitions')
+        .select('*')
+        .order('created_at', { ascending: false });
+      if (!error && data && data.length > 0) {
+        return data as Exhibition[];
+      }
+    } catch (err) {
+      console.warn('[OSSP] Falling back to studio seed exhibitions:', err);
+    }
   }
   return readLocal<Exhibition>('exhibitions', SEED_EXHIBITIONS);
 }
@@ -285,12 +296,16 @@ export async function deleteExhibition(id: string): Promise<void> {
 
 export async function fetchProjects(): Promise<StudioProject[]> {
   if (supabase) {
-    const { data, error } = await supabase
-      .from('projects')
-      .select('*')
-      .order('sequence_number', { ascending: true });
-    if (error) throw error;
-    return (data as StudioProject[]) ?? [];
+    try {
+      const { data, error } = await supabase.from('projects').select('*');
+      if (!error && data && data.length > 0) {
+        return (data as StudioProject[]).sort(
+          (a, b) => (a.sequence_number ?? 99) - (b.sequence_number ?? 99)
+        );
+      }
+    } catch (err) {
+      console.warn('[OSSP] Falling back to studio seed projects:', err);
+    }
   }
   return readLocal<StudioProject>('projects', SEED_PROJECTS).sort(
     (a, b) => a.sequence_number - b.sequence_number
@@ -358,12 +373,14 @@ export async function deleteProject(id: string): Promise<void> {
 
 export async function fetchArtists(): Promise<Artist[]> {
   if (supabase) {
-    const { data, error } = await supabase
-      .from('artists')
-      .select('*')
-      .order('sort_order', { ascending: true });
-    if (error) throw error;
-    return (data as Artist[]) ?? [];
+    try {
+      const { data, error } = await supabase.from('artists').select('*');
+      if (!error && data && data.length > 0) {
+        return (data as Artist[]).sort((a, b) => (a.sort_order ?? 99) - (b.sort_order ?? 99));
+      }
+    } catch (err) {
+      console.warn('[OSSP] Falling back to studio seed artists:', err);
+    }
   }
   return readLocal<Artist>('artists', SEED_ARTISTS).sort((a, b) => a.sort_order - b.sort_order);
 }
