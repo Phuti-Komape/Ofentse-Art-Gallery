@@ -110,7 +110,7 @@ export function UnsubscribePage() {
             <h1 className="font-serif text-3xl text-[#111111]">Welcome back to the Studio Channel</h1>
             <p className="text-sm leading-relaxed text-[#525252]">
               <strong>{email}</strong> is active again. We will keep you informed of upcoming
-              exhibitions and UMphakathi programmes.
+              exhibitions and UMPHAKATHI programmes.
             </p>
             <div className="pt-2">
               <Button asChild>

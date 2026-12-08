@@ -17,8 +17,8 @@ interface StudioChannelSignupProps {
 
 export function StudioChannelSignup({
   source,
-  heading = 'Subscribe to the Studio Channel',
-  description = 'Receive invitations to exhibition openings, UMphakathi playshops, and newly released studio works.',
+  heading = 'Newsletter',
+  description = 'Stay informed about all the latest news and upcoming events.',
   variant = 'card',
   className,
 }: StudioChannelSignupProps) {

@@ -3,6 +3,7 @@ import {
   SEED_ARTISTS,
   SEED_CATALOGUE,
   SEED_EXHIBITIONS,
+  SEED_NEWS_POSTS,
   SEED_ORDERS,
   SEED_PROJECTS,
   SEED_SUBMISSIONS,
@@ -19,6 +20,7 @@ import type {
   DeliveryMethod,
   Exhibition,
   FulfillmentStatus,
+  NewsPost,
   Order,
   StudioProject,
   SubmissionMethod,
@@ -28,7 +30,7 @@ import type {
 // LocalStorage fallback store (used only when VITE_SUPABASE_URL is not yet set)
 // -----------------------------------------------------------------------------
 
-const STORAGE_PREFIX = 'ossp_store_v1_';
+const STORAGE_PREFIX = 'ossp_store_v2_';
 
 function readLocal<T extends { id?: string }>(key: string, seed: T[]): T[] {
   try {
@@ -37,22 +39,7 @@ function readLocal<T extends { id?: string }>(key: string, seed: T[]): T[] {
       localStorage.setItem(STORAGE_PREFIX + key, JSON.stringify(seed));
       return [...seed];
     }
-    const parsed = JSON.parse(raw) as T[];
-    // One-time sync for newly introduced seed items in existing preview sessions
-    if (key === 'catalogue_items') {
-      const syncFlag = `${STORAGE_PREFIX}synced_umphakathi_tee`;
-      if (!localStorage.getItem(syncFlag)) {
-        const tee = seed.find((item) => item.id === 'cat-umphakathi-tee');
-        if (tee && !parsed.some((item) => item.id === 'cat-umphakathi-tee')) {
-          const updated = [tee, ...parsed];
-          localStorage.setItem(STORAGE_PREFIX + key, JSON.stringify(updated));
-          localStorage.setItem(syncFlag, '1');
-          return updated;
-        }
-        localStorage.setItem(syncFlag, '1');
-      }
-    }
-    return parsed;
+    return JSON.parse(raw) as T[];
   } catch {
     return [...seed];
   }
@@ -135,14 +122,15 @@ export async function fetchCatalogueItems(): Promise<CatalogueItem[]> {
         .from('catalogue_items')
         .select('*')
         .order('created_at', { ascending: false });
-      if (!error && data && data.length > 0) {
+      if (!error && data) {
         return (data as CatalogueItem[]).sort(
           (a, b) => Number(Boolean(b.featured)) - Number(Boolean(a.featured))
         );
       }
     } catch (err) {
-      console.warn('[OSSP] Falling back to studio seed catalogue:', err);
+      console.warn('[OSSP] Could not load catalogue_items from Supabase:', err);
     }
+    return [];
   }
   return readLocal<CatalogueItem>('catalogue_items', SEED_CATALOGUE);
 }
@@ -852,6 +840,87 @@ export async function updateOrderFulfillment(
   writeLocal('orders', next);
   if (!updated) throw new Error('Order not found');
   return updated;
+}
+
+// -----------------------------------------------------------------------------
+// NEWS, OPEN CALLS & JOB OPPORTUNITIES (public.news_posts)
+// -----------------------------------------------------------------------------
+
+export async function fetchNewsPosts(includeDrafts = false): Promise<NewsPost[]> {
+  if (supabase) {
+    try {
+      let query = supabase.from('news_posts').select('*');
+      if (!includeDrafts) {
+        query = query.eq('published', true);
+      }
+      const { data, error } = await query;
+      if (!error && data && data.length > 0) {
+        return (data as NewsPost[]).sort((a, b) => (a.sort_order ?? 99) - (b.sort_order ?? 99));
+      }
+    } catch (err) {
+      console.warn('[OSSP] Falling back to studio seed news posts:', err);
+    }
+  }
+  const posts = readLocal<NewsPost>('news_posts', SEED_NEWS_POSTS).sort(
+    (a, b) => (a.sort_order ?? 99) - (b.sort_order ?? 99)
+  );
+  return includeDrafts ? posts : posts.filter((p) => p.published);
+}
+
+export async function createNewsPost(
+  payload: Omit<NewsPost, 'id' | 'created_at' | 'updated_at'>
+): Promise<NewsPost> {
+  if (supabase) {
+    const { data, error } = await supabase.from('news_posts').insert(payload).select('*').single();
+    if (error) throw error;
+    return data as NewsPost;
+  }
+  const list = readLocal<NewsPost>('news_posts', SEED_NEWS_POSTS);
+  const created: NewsPost = {
+    ...payload,
+    id: makeUuid(),
+    created_at: new Date().toISOString(),
+  };
+  writeLocal('news_posts', [created, ...list]);
+  return created;
+}
+
+export async function updateNewsPost(id: string, updates: Partial<NewsPost>): Promise<NewsPost> {
+  if (supabase) {
+    const { data, error } = await supabase
+      .from('news_posts')
+      .update(updates)
+      .eq('id', id)
+      .select('*')
+      .single();
+    if (error) throw error;
+    return data as NewsPost;
+  }
+  const list = readLocal<NewsPost>('news_posts', SEED_NEWS_POSTS);
+  let updated: NewsPost | null = null;
+  const next = list.map((n) => {
+    if (n.id === id) {
+      updated = { ...n, ...updates, updated_at: new Date().toISOString() };
+      return updated;
+    }
+    return n;
+  });
+  writeLocal('news_posts', next);
+  if (!updated) throw new Error('News post not found');
+  return updated;
+}
+
+export async function deleteNewsPost(id: string): Promise<void> {
+  if (supabase) {
+    const { error } = await supabase.from('news_posts').delete().eq('id', id);
+    if (error) throw error;
+    return;
+  }
+  const list = readLocal<NewsPost>('news_posts', SEED_NEWS_POSTS);
+  writeLocal(
+    'news_posts',
+    list.filter((n) => n.id !== id)
+  );
 }
 
 export { isSupabaseConfigured };

@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
-import { ExternalLink, MapPin, Calendar, User } from 'lucide-react';
+import { Calendar, ExternalLink, MapPin, User } from 'lucide-react';
 import { fetchExhibitions } from '@/lib/api';
-import { extractYouTubeEmbedUrl, cn } from '@/lib/utils';
+import { cn, extractYouTubeEmbedUrl } from '@/lib/utils';
 import type { Exhibition, ExhibitionStatus } from '@/types/database';
 import { Badge } from '@/components/ui/badge';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -17,6 +17,8 @@ const FILTER_OPTIONS: { id: FilterTab; label: string }[] = [
   { id: 'past', label: 'Past' },
 ];
 
+const REMOVED_SLUGS = new Set(['genesis', 'umphakathi-winter-salon', 'umphakathi-second-cycle']);
+
 export function ExhibitionsPage() {
   const [exhibitions, setExhibitions] = useState<Exhibition[]>([]);
   const [loading, setLoading] = useState(true);
@@ -27,7 +29,21 @@ export function ExhibitionsPage() {
     let active = true;
     fetchExhibitions()
       .then((data) => {
-        if (active) setExhibitions(data);
+        if (!active) return;
+        const cleaned = data
+          .filter(
+            (e) =>
+              !REMOVED_SLUGS.has((e.slug || '').toLowerCase()) &&
+              !e.title.toLowerCase().includes('genesis') &&
+              !e.title.toLowerCase().includes('second cycle')
+          )
+          .map((e) => ({
+            ...e,
+            title: e.title.replace(/umphakathi/gi, 'UMPHAKATHI'),
+            subtitle: (e.subtitle || '').replace(/umphakathi/gi, 'UMPHAKATHI'),
+            overview: (e.overview || '').replace(/umphakathi/gi, 'UMPHAKATHI'),
+          }));
+        setExhibitions(cleaned);
       })
       .finally(() => {
         if (active) setLoading(false);
@@ -87,20 +103,17 @@ export function ExhibitionsPage() {
       </section>
 
       {/* Exhibitions List */}
-      <section className="mx-auto max-w-gallery px-5 sm:px-8 lg:px-12 py-14 sm:py-20 space-y-20">
+      <section className="mx-auto max-w-gallery px-5 sm:px-8 lg:px-12 py-14 sm:py-20 space-y-16">
         {loading ? (
-          <div className="space-y-12">
-            <Skeleton className="h-[420px] w-full" />
-            <Skeleton className="h-[420px] w-full" />
-          </div>
+          <Skeleton className="h-[480px] w-full" />
         ) : filtered.length === 0 ? (
           <div className="border border-[#E5E5E5] bg-white p-12 text-center space-y-2">
             <h2 className="font-serif text-2xl text-[#111111]">
               No exhibitions listed in this view yet
             </h2>
             <p className="text-sm text-[#525252]">
-              Subscribe to the Exhibition Channel below to receive opening announcements as new
-              seasons are scheduled.
+              Subscribe to Exhibition Opening Alerts below to receive announcements as new seasons
+              are scheduled.
             </p>
           </div>
         ) : (
@@ -118,7 +131,7 @@ export function ExhibitionsPage() {
                 key={exh.id}
                 className="border border-[#E5E5E5] bg-white p-6 sm:p-10 lg:p-12 space-y-10"
               >
-                {/* Header & Lead Plate */}
+                {/* Header & Cover + YouTube Showcase */}
                 <div className="grid gap-10 lg:grid-cols-12 lg:items-start">
                   <div className="lg:col-span-5 space-y-5">
                     <Badge variant={exh.status === 'current' ? 'default' : 'outline'}>
@@ -128,9 +141,7 @@ export function ExhibitionsPage() {
                       <h2 className="font-serif text-3xl sm:text-4xl text-[#111111] leading-tight">
                         {exh.title}
                       </h2>
-                      {exh.subtitle && (
-                        <p className="text-sm text-[#525252]">{exh.subtitle}</p>
-                      )}
+                      {exh.subtitle && <p className="text-sm text-[#525252]">{exh.subtitle}</p>}
                     </div>
 
                     <div className="space-y-2 border-y border-[#E5E5E5] py-4 text-xs text-[#525252]">
@@ -169,19 +180,20 @@ export function ExhibitionsPage() {
                   </div>
 
                   <div className="lg:col-span-7 space-y-6">
+                    {/* Exhibition Cover / Poster Preview Displayed Before YouTube Video */}
                     {exh.banner_url && (
                       <button
                         type="button"
                         onClick={() =>
                           setLightboxImage({ src: exh.banner_url, caption: exh.title })
                         }
-                        className="group block w-full overflow-hidden border border-[#E5E5E5] bg-[#F4F4F4] text-left"
+                        className="group block w-full overflow-hidden border border-[#E5E5E5] bg-[#FAFAFA] p-3 text-left"
                       >
-                        <div className="aspect-[16/11] w-full overflow-hidden">
+                        <div className="aspect-[16/11] w-full overflow-hidden bg-white">
                           <img
                             src={exh.banner_url}
-                            alt={`${exh.title} exhibition view`}
-                            className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.02]"
+                            alt={`${exh.title} exhibition cover`}
+                            className="h-full w-full object-contain transition-transform duration-500 group-hover:scale-[1.015]"
                           />
                         </div>
                       </button>
@@ -217,15 +229,13 @@ export function ExhibitionsPage() {
                 </div>
 
                 {/* Installation & Gallery Shots */}
-                {exh.gallery_urls.length > 1 && (
+                {exh.gallery_urls.length > 0 && (
                   <div className="space-y-4 border-t border-[#E5E5E5] pt-8">
                     <div className="flex items-center justify-between">
                       <h3 className="font-serif text-2xl text-[#111111]">
                         Installation &amp; Archive Views
                       </h3>
-                      <span className="text-xs text-[#737373]">
-                        Click any frame to enlarge
-                      </span>
+                      <span className="text-xs text-[#737373]">Click any frame to enlarge</span>
                     </div>
                     <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
                       {exh.gallery_urls.map((imgUrl, idx) => (
@@ -274,12 +284,12 @@ export function ExhibitionsPage() {
           })
         )}
 
-        {/* Exhibition Channel Alert Box */}
+        {/* Single Clean Exhibition Channel Alert Box (footer newsletter is omitted on /exhibitions) */}
         <StudioChannelSignup
           source="exhibitions"
           variant="card"
           heading="Exhibition Opening Alerts"
-          description="Join the Exhibition Channel to receive email invitations whenever Ofentse Seshabela Studio opens a new solo or group presentation."
+          description="Join the Exhibition Channel to receive email invitations whenever Ofentse Seshabela Studio and Projects opens a new solo or group presentation."
         />
       </section>
 

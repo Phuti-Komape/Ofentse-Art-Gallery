@@ -8,7 +8,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 
 export function LoginPage() {
-  const { user, signIn, isDemoAuth } = useAuth();
+  const { user, loading, signIn, isDemoAuth } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
   const from = (location.state as { from?: string } | null)?.from || '/admin';
@@ -16,18 +16,21 @@ export function LoginPage() {
   const [email, setEmail] = useState(isDemoAuth ? 'ogseshabela@gmail.com' : '');
   const [password, setPassword] = useState('');
   const [submitting, setSubmitting] = useState(false);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
-  if (user) {
+  if (!loading && user) {
     return <Navigate to={from} replace />;
   }
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
+    setErrorMessage(null);
     setSubmitting(true);
-    const { error } = await signIn(email, password);
+    const { error } = await signIn(email.trim(), password);
     setSubmitting(false);
 
     if (error) {
+      setErrorMessage(error);
       toast.error(error);
       return;
     }
@@ -60,6 +63,15 @@ export function LoginPage() {
             <strong className="text-[#111111]">Staging Mode:</strong> Supabase credentials are not
             yet set in <code className="text-[#111111]">.env</code>. Enter any studio email and a
             4+ character password to preview the full Admin Dashboard.
+          </div>
+        )}
+
+        {errorMessage && (
+          <div
+            role="alert"
+            className="border border-[#991B1B] bg-[#FEF2F2] px-4 py-3 text-xs text-[#991B1B] leading-relaxed"
+          >
+            {errorMessage}
           </div>
         )}
 

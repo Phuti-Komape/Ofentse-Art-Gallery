@@ -7,6 +7,7 @@ import {
   fetchArtistSubmissions,
   fetchCatalogueItems,
   fetchExhibitions,
+  fetchNewsPosts,
   fetchOrders,
   fetchProjects,
   fetchSubscribers,
@@ -18,6 +19,7 @@ import type {
   CatalogueItem,
   ChannelSubscriber,
   Exhibition,
+  NewsPost,
   Order,
   StudioProject,
 } from '@/types/database';
@@ -29,6 +31,7 @@ import { SubmissionsAdminTab } from '@/components/admin/SubmissionsAdminTab';
 import { ExhibitionsProjectsAdminTab } from '@/components/admin/ExhibitionsProjectsAdminTab';
 import { ChannelAdminTab } from '@/components/admin/ChannelAdminTab';
 import { OrdersAdminTab } from '@/components/admin/OrdersAdminTab';
+import { NewsAdminTab } from '@/components/admin/NewsAdminTab';
 
 export function AdminPage() {
   const { user, signOut } = useAuth();
@@ -41,17 +44,19 @@ export function AdminPage() {
   const [projects, setProjects] = useState<StudioProject[]>([]);
   const [subscribers, setSubscribers] = useState<ChannelSubscriber[]>([]);
   const [orders, setOrders] = useState<Order[]>([]);
+  const [newsPosts, setNewsPosts] = useState<NewsPost[]>([]);
 
   const loadAll = useCallback(async () => {
     setLoading(true);
     try {
-      const [cat, sub, exh, proj, chan, ord] = await Promise.all([
+      const [cat, sub, exh, proj, chan, ord, news] = await Promise.all([
         fetchCatalogueItems(),
         fetchArtistSubmissions(),
         fetchExhibitions(),
         fetchProjects(),
         fetchSubscribers(),
         fetchOrders(),
+        fetchNewsPosts(true),
       ]);
       setCatalogue(cat);
       setSubmissions(sub);
@@ -59,6 +64,7 @@ export function AdminPage() {
       setProjects(proj);
       setSubscribers(chan);
       setOrders(ord);
+      setNewsPosts(news);
     } catch (err) {
       toast.error((err as Error).message || 'Failed to load studio records.');
     } finally {
@@ -178,6 +184,7 @@ export function AdminPage() {
               <TabsTrigger value="exhibitions">3. Exhibitions &amp; Projects</TabsTrigger>
               <TabsTrigger value="channel">4. Studio Channel</TabsTrigger>
               <TabsTrigger value="orders">5. Orders &amp; Sales</TabsTrigger>
+              <TabsTrigger value="news">6. News ({newsPosts.length})</TabsTrigger>
             </TabsList>
 
             <TabsContent value="catalogue">
@@ -202,6 +209,10 @@ export function AdminPage() {
 
             <TabsContent value="orders">
               <OrdersAdminTab orders={orders} onRefresh={loadAll} />
+            </TabsContent>
+
+            <TabsContent value="news">
+              <NewsAdminTab posts={newsPosts} onRefresh={loadAll} />
             </TabsContent>
           </Tabs>
         )}

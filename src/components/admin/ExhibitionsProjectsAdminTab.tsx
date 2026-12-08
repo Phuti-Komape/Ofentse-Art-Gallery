@@ -115,7 +115,7 @@ export function ExhibitionsProjectsAdminTab({ exhibitions, projects, onRefresh }
 
       await createProject({
         slug: `${slug}-${Date.now().toString().slice(-4)}`,
-        programme: 'UMphakathi – Artist Development Programme',
+        programme: 'UMPHAKATHI – Artist Development Programme',
         sequence_number: projects.length + 1,
         title: projTitle.trim(),
         facilitator: projFacilitator.trim(),
@@ -352,7 +352,7 @@ export function ExhibitionsProjectsAdminTab({ exhibitions, projects, onRefresh }
               Projects &amp; Playshops ({projects.length})
             </h2>
             <p className="text-xs text-[#737373]">
-              Manage UMphakathi workshops, playshop notes, and archival links.
+              Manage UMPHAKATHI workshops, playshop notes, and archival links.
             </p>
           </div>
           <Button variant="outline" onClick={() => setShowAddProj((prev) => !prev)}>

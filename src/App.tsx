@@ -4,11 +4,14 @@ import { Toaster } from 'sonner';
 import { AuthProvider } from '@/context/AuthContext';
 import { PublicLayout } from '@/components/layout/PublicLayout';
 import { ProtectedRoute } from '@/components/layout/ProtectedRoute';
+import { HomePage } from '@/pages/HomePage';
 import { AboutPage } from '@/pages/AboutPage';
 import { ExhibitionsPage } from '@/pages/ExhibitionsPage';
 import { ProjectsPage } from '@/pages/ProjectsPage';
+import { Umphakathi2023Page } from '@/pages/Umphakathi2023Page';
 import { ArtistsPage } from '@/pages/ArtistsPage';
 import { ArtworkPage } from '@/pages/ArtworkPage';
+import { NewsPage } from '@/pages/NewsPage';
 import { UnsubscribePage } from '@/pages/UnsubscribePage';
 import { LoginPage } from '@/pages/LoginPage';
 import { AdminPage } from '@/pages/AdminPage';
@@ -27,15 +30,17 @@ export default function App() {
       <BrowserRouter>
         <ScrollToTop />
         <Routes>
-          {/* Public 5 Core Gallery Pages + Unsubscribe */}
+          {/* Public Gallery Pages + Unsubscribe */}
           <Route element={<PublicLayout />}>
-            <Route path="/" element={<AboutPage />} />
+            <Route path="/" element={<HomePage />} />
             <Route path="/about" element={<AboutPage />} />
             <Route path="/exhibitions" element={<ExhibitionsPage />} />
             <Route path="/projects" element={<ProjectsPage />} />
+            <Route path="/projects/umphakathi-2023" element={<Umphakathi2023Page />} />
             <Route path="/artists" element={<ArtistsPage />} />
             <Route path="/shop" element={<ArtworkPage />} />
             <Route path="/artwork" element={<ArtworkPage />} />
+            <Route path="/news" element={<NewsPage />} />
             <Route path="/unsubscribe" element={<UnsubscribePage />} />
           </Route>
 

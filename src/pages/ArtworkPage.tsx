@@ -11,8 +11,8 @@ type AvailabilityFilter = 'all' | 'available' | 'sold';
 
 const CATEGORY_TABS: { id: CategoryFilter; label: string }[] = [
   { id: 'all', label: 'All' },
-  { id: 'artwork', label: 'Artworks' },
-  { id: 'merchandise', label: 'Merchandise' },
+  { id: 'artwork', label: 'Original Artworks' },
+  { id: 'merchandise', label: 'Studio Merchandise' },
   { id: 'product', label: 'Products' },
 ];
 
@@ -46,24 +46,85 @@ export function ArtworkPage() {
     });
   }, [items, category, availability]);
 
+  const originalArtworks = useMemo(
+    () => filtered.filter((i) => i.category === 'artwork'),
+    [filtered]
+  );
+  const studioMerchandise = useMemo(
+    () => filtered.filter((i) => i.category === 'merchandise' || i.category === 'product'),
+    [filtered]
+  );
+
+  function renderCard(item: CatalogueItem) {
+    const isSold = item.status === 'sold';
+    return (
+      <article
+        key={item.id}
+        onClick={() => setSelectedItem(item)}
+        role="button"
+        tabIndex={0}
+        onKeyDown={(e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            setSelectedItem(item);
+          }
+        }}
+        className="group cursor-pointer flex flex-col"
+      >
+        <div className="relative aspect-[4/4] w-full overflow-hidden border border-[#E5E5E5] bg-white p-4 sm:p-5 transition-colors group-hover:border-[#111111]">
+          <img
+            src={item.image_url}
+            alt={`${item.title} by ${item.artist_name}`}
+            loading="lazy"
+            className={cn(
+              'h-full w-full object-contain transition-transform duration-500 group-hover:scale-[1.02]',
+              isSold && 'opacity-75'
+            )}
+          />
+          <div className="absolute left-3.5 top-3.5">
+            <Badge variant={isSold ? 'sold' : 'available'}>
+              {isSold ? 'Sold' : item.status === 'reserved' ? 'Reserved' : 'Available'}
+            </Badge>
+          </div>
+        </div>
+
+        <div className="pt-4 space-y-1">
+          <div className="flex items-baseline justify-between gap-4">
+            <span className="text-xs text-[#737373] truncate">{item.artist_name}</span>
+            <span className="text-sm font-medium text-[#111111] shrink-0">
+              {formatZar(item.price_zar)}
+            </span>
+          </div>
+          <h3 className="font-serif text-[22px] italic text-[#111111] leading-snug group-hover:underline underline-offset-4">
+            {item.title}
+          </h3>
+          <p className="text-xs text-[#737373] line-clamp-1">
+            {[item.medium, item.dimensions].filter(Boolean).join(' · ')}
+          </p>
+        </div>
+      </article>
+    );
+  }
+
   return (
     <div className="bg-[#FAFAFA]">
       {/* Header & Filter Controls */}
       <section className="border-b border-[#E5E5E5] bg-white">
         <div className="mx-auto max-w-gallery px-5 sm:px-8 lg:px-12 pt-14 sm:pt-20 pb-8 space-y-6">
           <div className="max-w-2xl space-y-3">
-            <h1 className="font-serif text-4xl sm:text-5xl text-[#111111]">
-              Shop
-            </h1>
+            <h1 className="font-serif text-4xl sm:text-5xl text-[#111111]">Shop</h1>
             <p className="text-[15px] leading-relaxed text-[#525252]">
-              Original contemporary artworks, studio editions, and archival publications available
-              directly from Ofentse Seshabela Studio and Projects in Cape Town.
+              Original contemporary artworks, studio editions, and merchandise released directly
+              from Ofentse Seshabela Studio and Projects in Cape Town.
             </p>
           </div>
 
           <div className="flex flex-col gap-4 border-t border-[#E5E5E5] pt-6 sm:flex-row sm:items-center sm:justify-between">
-            {/* Category Tabs */}
-            <div role="tablist" aria-label="Filter catalogue by category" className="flex flex-wrap gap-2">
+            <div
+              role="tablist"
+              aria-label="Filter catalogue by category"
+              className="flex flex-wrap gap-2"
+            >
               {CATEGORY_TABS.map((tab) => (
                 <button
                   key={tab.id}
@@ -82,7 +143,6 @@ export function ArtworkPage() {
               ))}
             </div>
 
-            {/* Availability Filter */}
             <div className="flex items-center gap-2 text-xs">
               <span className="text-[#737373] mr-1">Availability:</span>
               {(['all', 'available', 'sold'] as AvailabilityFilter[]).map((statusOption) => (
@@ -105,8 +165,8 @@ export function ArtworkPage() {
         </div>
       </section>
 
-      {/* Gallery Grid */}
-      <section className="mx-auto max-w-gallery px-5 sm:px-8 lg:px-12 py-14 sm:py-20">
+      {/* Two-Section Storefront (Original Artworks + Studio Merchandise) */}
+      <div className="mx-auto max-w-gallery px-5 sm:px-8 lg:px-12 py-14 sm:py-20 space-y-16">
         {loading ? (
           <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
             {Array.from({ length: 6 }).map((_, idx) => (
@@ -117,70 +177,85 @@ export function ArtworkPage() {
               </div>
             ))}
           </div>
-        ) : filtered.length === 0 ? (
-          <div className="border border-[#E5E5E5] bg-white p-14 text-center space-y-2">
-            <h2 className="font-serif text-2xl text-[#111111]">No works match this filter</h2>
-            <p className="text-sm text-[#525252]">
-              Adjust the category or availability filter above to explore the full catalogue.
-            </p>
+        ) : items.length === 0 ? (
+          <div className="space-y-12">
+            <div className="border border-[#E5E5E5] bg-white px-6 py-16 sm:py-20 text-center space-y-3">
+              <h2 className="font-serif text-3xl text-[#111111]">
+                No pieces currently available for online acquisition
+              </h2>
+              <p className="text-sm text-[#525252] max-w-lg mx-auto leading-relaxed">
+                Subscribe to our Newsletter below for upcoming releases of Original Artworks and
+                Studio Merchandise.
+              </p>
+            </div>
+
+            <div className="grid gap-6 md:grid-cols-2">
+              <section className="border border-[#E5E5E5] bg-white p-7 sm:p-8 space-y-2">
+                <h3 className="font-serif text-2xl text-[#111111]">Original Artworks</h3>
+                <p className="text-sm text-[#525252] leading-relaxed">
+                  Curated original works by studio and collaborating artists will be released here
+                  ahead of seasonal exhibitions.
+                </p>
+              </section>
+              <section className="border border-[#E5E5E5] bg-white p-7 sm:p-8 space-y-2">
+                <h3 className="font-serif text-2xl text-[#111111]">Studio Merchandise</h3>
+                <p className="text-sm text-[#525252] leading-relaxed">
+                  Limited-edition UMPHAKATHI apparel, gallery totes, and printed exhibition
+                  catalogues will appear here as editions open.
+                </p>
+              </section>
+            </div>
           </div>
         ) : (
-          <div className="grid gap-x-8 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
-            {filtered.map((item) => {
-              const isSold = item.status === 'sold';
-              return (
-                <article
-                  key={item.id}
-                  onClick={() => setSelectedItem(item)}
-                  role="button"
-                  tabIndex={0}
-                  onKeyDown={(e) => {
-                    if (e.key === 'Enter' || e.key === ' ') {
-                      e.preventDefault();
-                      setSelectedItem(item);
-                    }
-                  }}
-                  className="group cursor-pointer flex flex-col"
-                >
-                  {/* Museum Plinth Frame */}
-                  <div className="relative aspect-[4/4] w-full overflow-hidden border border-[#E5E5E5] bg-white p-4 sm:p-5 transition-colors group-hover:border-[#111111]">
-                    <img
-                      src={item.image_url}
-                      alt={`${item.title} by ${item.artist_name}`}
-                      loading="lazy"
-                      className={cn(
-                        'h-full w-full object-contain transition-transform duration-500 group-hover:scale-[1.02]',
-                        isSold && 'opacity-75'
-                      )}
-                    />
-                    <div className="absolute left-3.5 top-3.5">
-                      <Badge variant={isSold ? 'sold' : 'available'}>
-                        {isSold ? 'Sold' : item.status === 'reserved' ? 'Reserved' : 'Available'}
-                      </Badge>
-                    </div>
+          <>
+            {(category === 'all' || category === 'artwork') && (
+              <section aria-labelledby="shop-original-artworks" className="space-y-8">
+                <div className="border-b border-[#E5E5E5] pb-4 flex items-baseline justify-between gap-4">
+                  <h2
+                    id="shop-original-artworks"
+                    className="font-serif text-3xl text-[#111111]"
+                  >
+                    Original Artworks
+                  </h2>
+                  <span className="text-xs text-[#737373]">{originalArtworks.length} works</span>
+                </div>
+                {originalArtworks.length === 0 ? (
+                  <div className="border border-[#E5E5E5] bg-white p-10 text-center text-sm text-[#525252]">
+                    No original artworks currently listed in this view.
                   </div>
+                ) : (
+                  <div className="grid gap-x-8 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
+                    {originalArtworks.map(renderCard)}
+                  </div>
+                )}
+              </section>
+            )}
 
-                  {/* Wall Label Caption */}
-                  <div className="pt-4 space-y-1">
-                    <div className="flex items-baseline justify-between gap-4">
-                      <span className="text-xs text-[#737373] truncate">{item.artist_name}</span>
-                      <span className="text-sm font-medium text-[#111111] shrink-0">
-                        {formatZar(item.price_zar)}
-                      </span>
-                    </div>
-                    <h2 className="font-serif text-[22px] italic text-[#111111] leading-snug group-hover:underline underline-offset-4">
-                      {item.title}
-                    </h2>
-                    <p className="text-xs text-[#737373] line-clamp-1">
-                      {[item.medium, item.dimensions].filter(Boolean).join(' · ')}
-                    </p>
+            {(category === 'all' || category === 'merchandise' || category === 'product') && (
+              <section aria-labelledby="shop-studio-merchandise" className="space-y-8">
+                <div className="border-b border-[#E5E5E5] pb-4 flex items-baseline justify-between gap-4">
+                  <h2
+                    id="shop-studio-merchandise"
+                    className="font-serif text-3xl text-[#111111]"
+                  >
+                    Studio Merchandise
+                  </h2>
+                  <span className="text-xs text-[#737373]">{studioMerchandise.length} items</span>
+                </div>
+                {studioMerchandise.length === 0 ? (
+                  <div className="border border-[#E5E5E5] bg-white p-10 text-center text-sm text-[#525252]">
+                    No studio merchandise currently listed in this view.
                   </div>
-                </article>
-              );
-            })}
-          </div>
+                ) : (
+                  <div className="grid gap-x-8 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
+                    {studioMerchandise.map(renderCard)}
+                  </div>
+                )}
+              </section>
+            )}
+          </>
         )}
-      </section>
+      </div>
 
       <ArtworkCheckoutModal
         item={selectedItem}

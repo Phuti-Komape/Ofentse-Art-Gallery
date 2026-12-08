@@ -6,6 +6,8 @@ export type ReviewStatus = 'pending' | 'approved' | 'published' | 'declined';
 export type DeliveryMethod = 'studio_collection' | 'nationwide_courier';
 export type PaymentStatus = 'pending' | 'paid' | 'failed' | 'refunded';
 export type FulfillmentStatus = 'unfulfilled' | 'ready_for_collection' | 'shipped' | 'collected';
+export type NewsCategory = 'open_call' | 'job_opportunity' | 'studio_news';
+export type ArtistSection = 'artist' | 'facilitator' | 'curator';
 
 export interface CatalogueItem {
   id: string;
@@ -72,6 +74,7 @@ export interface Artist {
   id: string;
   name: string;
   role: string;
+  section?: ArtistSection;
   disciplines: string[];
   bio: string;
   portrait_url: string;
@@ -79,6 +82,24 @@ export interface Artist {
   featured: boolean;
   sort_order: number;
   created_at: string;
+}
+
+export interface NewsPost {
+  id: string;
+  title: string;
+  category: NewsCategory;
+  summary: string;
+  details: string;
+  poster_url: string;
+  secondary_poster_url: string;
+  application_url: string;
+  opens_label: string;
+  deadline_label: string;
+  location: string;
+  published: boolean;
+  sort_order: number;
+  created_at: string;
+  updated_at?: string;
 }
 
 export interface ArtistSubmission {
