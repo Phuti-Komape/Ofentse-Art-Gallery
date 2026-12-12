@@ -7,6 +7,7 @@ import { ProtectedRoute } from '@/components/layout/ProtectedRoute';
 import { HomePage } from '@/pages/HomePage';
 import { AboutPage } from '@/pages/AboutPage';
 import { ExhibitionsPage } from '@/pages/ExhibitionsPage';
+import { ExhibitionDetailPage } from '@/pages/ExhibitionDetailPage';
 import { ProjectsPage } from '@/pages/ProjectsPage';
 import { Umphakathi2023Page } from '@/pages/Umphakathi2023Page';
 import { ArtistsPage } from '@/pages/ArtistsPage';
@@ -39,6 +40,7 @@ export default function App() {
             <Route path="/" element={<HomePage />} />
             <Route path="/about" element={<AboutPage />} />
             <Route path="/exhibitions" element={<ExhibitionsPage />} />
+            <Route path="/exhibitions/:slug" element={<ExhibitionDetailPage />} />
             <Route path="/projects" element={<ProjectsPage />} />
             <Route path="/projects/umphakathi-2023" element={<Umphakathi2023Page />} />
             <Route path="/artists" element={<ArtistsPage />} />

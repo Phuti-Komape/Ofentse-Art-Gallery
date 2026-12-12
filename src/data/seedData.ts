@@ -29,7 +29,7 @@ export const HERO_SHOWCASE_PLATES: HeroShowcasePlate[] = [
     description:
       'Bringing together sixteen visual practitioners in Langa to imagine spaces of care, collective authorship, and creative possibility.',
     imageUrl: '/assets/archive/umphakathi-install-1.jpg',
-    linkTo: '/exhibitions',
+    linkTo: '/exhibitions/umphakathi-group-exhibition',
     contextLabel: 'Featured Exhibition',
   },
   {

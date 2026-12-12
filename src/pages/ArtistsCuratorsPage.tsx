@@ -100,7 +100,7 @@ export function ArtistsCuratorsPage() {
 
                   <div className="pt-2">
                     <Link
-                      to="/exhibitions"
+                      to="/exhibitions/umphakathi-group-exhibition"
                       className="group inline-flex items-center gap-2 text-xs font-medium text-[#111111] underline underline-offset-4"
                     >
                       <span>View Curated UMPHAKATHI Group Exhibition</span>

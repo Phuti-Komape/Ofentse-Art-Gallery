@@ -57,6 +57,7 @@ export function Navbar() {
   function isNavItemActive(to: string, isActive: boolean) {
     if (isActive) return true;
     if (to === '/shop' && location.pathname === '/artwork') return true;
+    if (to === '/exhibitions' && location.pathname.startsWith('/exhibitions/')) return true;
     if (to === '/projects' && location.pathname.startsWith('/projects/')) return true;
     if (to === '/artists' && location.pathname.startsWith('/artists/')) return true;
     return false;

@@ -1,11 +1,12 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Calendar, ExternalLink, MapPin, User } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { ArrowRight, Calendar, MapPin, User } from 'lucide-react';
 import { fetchExhibitions } from '@/lib/api';
-import { cn, extractYouTubeEmbedUrl } from '@/lib/utils';
+import { cn } from '@/lib/utils';
 import type { Exhibition, ExhibitionStatus } from '@/types/database';
 import { Badge } from '@/components/ui/badge';
 import { Skeleton } from '@/components/ui/skeleton';
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { Reveal } from '@/components/ui/Reveal';
 import { StudioChannelSignup } from '@/components/layout/StudioChannelSignup';
 
 type FilterTab = 'all' | ExhibitionStatus;
@@ -23,7 +24,6 @@ export function ExhibitionsPage() {
   const [exhibitions, setExhibitions] = useState<Exhibition[]>([]);
   const [loading, setLoading] = useState(true);
   const [filter, setFilter] = useState<FilterTab>('all');
-  const [lightboxImage, setLightboxImage] = useState<{ src: string; caption: string } | null>(null);
 
   useEffect(() => {
     let active = true;
@@ -60,7 +60,7 @@ export function ExhibitionsPage() {
 
   return (
     <div className="bg-[#FAFAFA]">
-      {/* Page Header */}
+      {/* Exhibitions Directory Header */}
       <section className="border-b border-[#E5E5E5] bg-white">
         <div className="mx-auto max-w-gallery px-5 sm:px-8 lg:px-12 pt-14 sm:pt-20 pb-10 space-y-6">
           <div className="max-w-2xl space-y-3">
@@ -102,10 +102,10 @@ export function ExhibitionsPage() {
         </div>
       </section>
 
-      {/* Exhibitions List */}
+      {/* Exhibitions Folder / Index Directory */}
       <section className="mx-auto max-w-gallery px-5 sm:px-8 lg:px-12 py-14 sm:py-20 space-y-16">
         {loading ? (
-          <Skeleton className="h-[480px] w-full" />
+          <Skeleton className="h-[360px] w-full" />
         ) : filtered.length === 0 ? (
           <div className="border border-[#E5E5E5] bg-white p-12 text-center space-y-2">
             <h2 className="font-serif text-2xl text-[#111111]">
@@ -117,199 +117,103 @@ export function ExhibitionsPage() {
             </p>
           </div>
         ) : (
-          filtered.map((exh) => {
-            const embedUrl = extractYouTubeEmbedUrl(exh.youtube_url);
-            const statusLabel =
-              exh.status === 'current'
-                ? 'Current Exhibition'
-                : exh.status === 'upcoming'
-                  ? 'Upcoming Exhibition'
-                  : 'Past Exhibition';
+          <div className="space-y-8">
+            {filtered.map((exh, idx) => {
+              const statusLabel =
+                exh.status === 'current'
+                  ? 'Current Exhibition'
+                  : exh.status === 'upcoming'
+                    ? 'Upcoming Exhibition'
+                    : 'Past Exhibition';
+              const targetPath = `/exhibitions/${encodeURIComponent(exh.slug || exh.id)}`;
 
-            return (
-              <article
-                key={exh.id}
-                className="border border-[#E5E5E5] bg-white p-6 sm:p-10 lg:p-12 space-y-10"
-              >
-                {/* Header & Cover + YouTube Showcase */}
-                <div className="grid gap-10 lg:grid-cols-12 lg:items-start">
-                  <div className="lg:col-span-5 space-y-5">
-                    <Badge variant={exh.status === 'current' ? 'default' : 'outline'}>
-                      {statusLabel}
-                    </Badge>
-                    <div className="space-y-1.5">
-                      <h2 className="font-serif text-3xl sm:text-4xl text-[#111111] leading-tight">
-                        {exh.title}
-                      </h2>
-                      {exh.subtitle && <p className="text-sm text-[#525252]">{exh.subtitle}</p>}
+              return (
+                <Reveal key={exh.id} delayMs={idx * 80}>
+                  <Link
+                    to={targetPath}
+                    className="group relative border border-[#E5E5E5] bg-white transition-colors duration-300 hover:border-[#111111] grid lg:grid-cols-12 overflow-hidden"
+                  >
+                    <span className="pointer-events-none absolute inset-x-0 top-0 z-10 h-[2px] origin-left scale-x-0 bg-[#111111] transition-transform duration-500 ease-out group-hover:scale-x-100" />
+
+                    {/* Exhibition Cover Preview */}
+                    <div className="lg:col-span-5 aspect-[16/11] lg:aspect-auto w-full overflow-hidden bg-[#F4F4F4] border-b lg:border-b-0 lg:border-r border-[#E5E5E5]">
+                      <img
+                        src={exh.banner_url || '/assets/archive/umphakathi-poster.jpg'}
+                        alt={exh.title}
+                        loading="lazy"
+                        className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.03]"
+                      />
                     </div>
 
-                    <div className="space-y-2 border-y border-[#E5E5E5] py-4 text-xs text-[#525252]">
-                      {exh.date_label && (
-                        <div className="flex items-center gap-2.5">
-                          <Calendar className="h-3.5 w-3.5 shrink-0 text-[#111111]" />
-                          <span>{exh.date_label}</span>
+                    {/* Exhibition Folder Metadata */}
+                    <div className="lg:col-span-7 p-7 sm:p-10 flex flex-col justify-between space-y-6">
+                      <div className="space-y-4">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <Badge variant={exh.status === 'current' ? 'default' : 'outline'}>
+                            {statusLabel}
+                          </Badge>
+                          {exh.gallery_urls.length > 0 && (
+                            <Badge variant="muted">
+                              {exh.gallery_urls.length} Installation Views
+                            </Badge>
+                          )}
                         </div>
-                      )}
-                      {exh.venue && (
-                        <div className="flex items-center gap-2.5">
-                          <MapPin className="h-3.5 w-3.5 shrink-0 text-[#111111]" />
-                          <span>{exh.venue}</span>
-                        </div>
-                      )}
-                      {exh.curator && (
-                        <div className="flex items-center gap-2.5">
-                          <User className="h-3.5 w-3.5 shrink-0 text-[#111111]" />
-                          <span>Curated by {exh.curator}</span>
-                        </div>
-                      )}
-                    </div>
 
-                    <p className="text-sm leading-[1.8] text-[#404040]">{exh.overview}</p>
-
-                    {exh.participating_artists.length > 0 && (
-                      <div className="space-y-2 pt-2">
-                        <div className="text-xs font-medium text-[#737373]">
-                          Participating Artists
+                        <div className="space-y-1.5">
+                          <h2 className="font-serif text-3xl sm:text-4xl text-[#111111] transition-transform duration-300 group-hover:translate-x-1">
+                            {exh.title}
+                          </h2>
+                          {exh.subtitle && <p className="text-sm text-[#737373]">{exh.subtitle}</p>}
                         </div>
-                        <p className="text-xs leading-relaxed text-[#333333]">
-                          {exh.participating_artists.join(', ')}
+
+                        <p className="text-sm leading-[1.8] text-[#404040] line-clamp-3">
+                          {exh.overview}
                         </p>
-                      </div>
-                    )}
-                  </div>
 
-                  <div className="lg:col-span-7 space-y-6">
-                    {/* Exhibition Cover / Poster Preview Displayed Before YouTube Video */}
-                    {exh.banner_url && (
-                      <button
-                        type="button"
-                        onClick={() =>
-                          setLightboxImage({ src: exh.banner_url, caption: exh.title })
-                        }
-                        className="group block w-full overflow-hidden border border-[#E5E5E5] bg-[#FAFAFA] p-3 text-left"
-                      >
-                        <div className="aspect-[16/11] w-full overflow-hidden bg-white">
-                          <img
-                            src={exh.banner_url}
-                            alt={`${exh.title} exhibition cover`}
-                            className="h-full w-full object-contain transition-transform duration-500 group-hover:scale-[1.015]"
-                          />
-                        </div>
-                      </button>
-                    )}
-
-                    {/* Embedded YouTube Documentary Showcase */}
-                    {embedUrl && (
-                      <div className="space-y-2.5">
-                        <div className="flex items-center justify-between text-xs text-[#525252]">
-                          <span>Exhibition Film &amp; Documentary</span>
-                          <a
-                            href={exh.youtube_url}
-                            target="_blank"
-                            rel="noreferrer"
-                            className="inline-flex items-center gap-1 underline hover:text-[#111111]"
-                          >
-                            Watch on YouTube
-                            <ExternalLink className="h-3 w-3" />
-                          </a>
-                        </div>
-                        <div className="aspect-video w-full border border-[#E5E5E5] bg-black">
-                          <iframe
-                            src={embedUrl}
-                            title={`${exh.title} YouTube showcase`}
-                            className="h-full w-full"
-                            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                            allowFullScreen
-                          />
+                        <div className="space-y-1.5 pt-1 text-xs text-[#525252]">
+                          {exh.date_label && (
+                            <div className="flex items-center gap-2">
+                              <Calendar className="h-3.5 w-3.5 text-[#111111]" />
+                              <span>{exh.date_label}</span>
+                            </div>
+                          )}
+                          {exh.venue && (
+                            <div className="flex items-center gap-2">
+                              <MapPin className="h-3.5 w-3.5 text-[#111111]" />
+                              <span>{exh.venue}</span>
+                            </div>
+                          )}
+                          {exh.curator && (
+                            <div className="flex items-center gap-2">
+                              <User className="h-3.5 w-3.5 text-[#111111]" />
+                              <span>Curated by {exh.curator}</span>
+                            </div>
+                          )}
                         </div>
                       </div>
-                    )}
-                  </div>
-                </div>
 
-                {/* Installation & Gallery Shots */}
-                {exh.gallery_urls.length > 0 && (
-                  <div className="space-y-4 border-t border-[#E5E5E5] pt-8">
-                    <div className="flex items-center justify-between">
-                      <h3 className="font-serif text-2xl text-[#111111]">
-                        Installation &amp; Archive Views
-                      </h3>
-                      <span className="text-xs text-[#737373]">Click any frame to enlarge</span>
+                      <div className="flex items-center justify-between border-t border-[#E5E5E5] pt-5 text-xs font-medium text-[#111111]">
+                        <span>Open Exhibition, Film &amp; Installation Archive</span>
+                        <ArrowRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1.5" />
+                      </div>
                     </div>
-                    <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
-                      {exh.gallery_urls.map((imgUrl, idx) => (
-                        <button
-                          key={`${exh.id}-img-${idx}`}
-                          type="button"
-                          onClick={() =>
-                            setLightboxImage({
-                              src: imgUrl,
-                              caption: `${exh.title} — View ${idx + 1}`,
-                            })
-                          }
-                          className="group overflow-hidden border border-[#E5E5E5] bg-[#F4F4F4] aspect-[4/3]"
-                        >
-                          <img
-                            src={imgUrl}
-                            alt={`${exh.title} installation view ${idx + 1}`}
-                            loading="lazy"
-                            className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
-                          />
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-                )}
-
-                {/* Archive Links */}
-                {exh.archive_links && exh.archive_links.length > 0 && (
-                  <div className="flex flex-wrap gap-3 border-t border-[#E5E5E5] pt-6">
-                    {exh.archive_links.map((link) => (
-                      <a
-                        key={link.url}
-                        href={link.url}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="inline-flex items-center gap-1.5 border border-[#E5E5E5] bg-[#FAFAFA] px-3.5 py-2 text-xs text-[#111111] transition-colors hover:border-[#111111]"
-                      >
-                        <span>{link.label}</span>
-                        <ExternalLink className="h-3 w-3" />
-                      </a>
-                    ))}
-                  </div>
-                )}
-              </article>
-            );
-          })
+                  </Link>
+                </Reveal>
+              );
+            })}
+          </div>
         )}
 
-        {/* Single Clean Exhibition Channel Alert Box (footer newsletter is omitted on /exhibitions) */}
-        <StudioChannelSignup
-          source="exhibitions"
-          variant="card"
-          heading="Exhibition Opening Alerts"
-          description="Join the Exhibition Channel to receive email invitations whenever Ofentse Seshabela Studio and Projects opens a new solo or group presentation."
-        />
+        {/* Single Clean Exhibition Channel Alert Box */}
+        <Reveal>
+          <StudioChannelSignup
+            source="exhibitions"
+            variant="card"
+            heading="Exhibition Opening Alerts"
+            description="Join the Exhibition Channel to receive email invitations whenever Ofentse Seshabela Studio and Projects opens a new solo or group presentation."
+          />
+        </Reveal>
       </section>
-
-      {/* Lightbox Dialog */}
-      <Dialog open={Boolean(lightboxImage)} onOpenChange={(open) => !open && setLightboxImage(null)}>
-        <DialogContent className="max-w-4xl p-4 sm:p-6">
-          <DialogHeader className="mb-3">
-            <DialogTitle className="text-xl">{lightboxImage?.caption}</DialogTitle>
-          </DialogHeader>
-          {lightboxImage && (
-            <div className="bg-[#FAFAFA] border border-[#E5E5E5] p-2">
-              <img
-                src={lightboxImage.src}
-                alt={lightboxImage.caption}
-                className="max-h-[75vh] w-full object-contain mx-auto"
-              />
-            </div>
-          )}
-        </DialogContent>
-      </Dialog>
     </div>
   );
 }
