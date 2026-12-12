@@ -11,7 +11,8 @@ import { PosterLightbox } from '@/components/ui/PosterLightbox';
 export function ArtistsFacilitatorsPage() {
   const [facilitators, setFacilitators] = useState<Artist[]>([]);
   const [loading, setLoading] = useState(true);
-  const [lightbox, setLightbox] = useState<Artist | null>(null);
+  const [lightboxIdx, setLightboxIdx] = useState<number | null>(null);
+  const lightbox = lightboxIdx !== null ? facilitators[lightboxIdx] ?? null : null;
 
   useEffect(() => {
     let active = true;
@@ -76,7 +77,8 @@ export function ArtistsFacilitatorsPage() {
                 <article className="group border border-[#E5E5E5] bg-white flex h-full flex-col transition-colors duration-300 hover:border-[#111111]">
                   <button
                     type="button"
-                    onClick={() => setLightbox(facilitator)}
+                    onClick={() => setLightboxIdx(idx)}
+                    data-cursor="Zoom"
                     aria-label={`Expand playshop poster for ${facilitator.name}`}
                     className="relative aspect-[3/4] w-full overflow-hidden border-b border-[#E5E5E5] bg-[#111111] text-left"
                   >
@@ -122,7 +124,23 @@ export function ArtistsFacilitatorsPage() {
         alt={lightbox ? `${lightbox.name} — ${lightbox.role}` : ''}
         title={lightbox?.name}
         subtitle={lightbox?.role}
-        onClose={() => setLightbox(null)}
+        onClose={() => setLightboxIdx(null)}
+        onPrev={
+          facilitators.length > 1
+            ? () =>
+                setLightboxIdx((i) =>
+                  i === null ? 0 : i === 0 ? facilitators.length - 1 : i - 1
+                )
+            : undefined
+        }
+        onNext={
+          facilitators.length > 1
+            ? () =>
+                setLightboxIdx((i) =>
+                  i === null ? 0 : i === facilitators.length - 1 ? 0 : i + 1
+                )
+            : undefined
+        }
       />
     </div>
   );

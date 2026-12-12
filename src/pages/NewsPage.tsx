@@ -134,6 +134,7 @@ export function NewsPage() {
                     <button
                       type="button"
                       onClick={() => openPost(post, 'cover')}
+                      data-cursor="Zoom"
                       className={cn(
                         'group/img relative aspect-[4/5] w-full overflow-hidden bg-[#B5B5B5] text-left',
                         !post.secondary_poster_url && 'col-span-2 aspect-[4/4]'
@@ -155,6 +156,7 @@ export function NewsPage() {
                       <button
                         type="button"
                         onClick={() => openPost(post, 'details')}
+                        data-cursor="Zoom"
                         className="group/img relative aspect-[4/5] w-full overflow-hidden bg-[#B5B5B5] text-left"
                         aria-label={`View requirements poster for ${post.title}`}
                       >
@@ -259,6 +261,16 @@ export function NewsPage() {
             : ''
         }
         onClose={() => setSelected(null)}
+        onPrev={
+          selected?.secondary_poster_url
+            ? () => setActiveSlide((s) => (s === 'cover' ? 'details' : 'cover'))
+            : undefined
+        }
+        onNext={
+          selected?.secondary_poster_url
+            ? () => setActiveSlide((s) => (s === 'cover' ? 'details' : 'cover'))
+            : undefined
+        }
         tabs={
           selected?.secondary_poster_url ? (
             <div className="flex items-center gap-2">

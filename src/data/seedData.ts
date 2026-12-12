@@ -22,7 +22,7 @@ export interface HeroShowcasePlate {
 
 export const HERO_SHOWCASE_PLATES: HeroShowcasePlate[] = [
   {
-    id: 'plate-umphakathi',
+    id: '01950000-0000-4000-8000-000000000001',
     title: 'UMPHAKATHI Group Exhibition',
     artist: '16 on Lerotholi · Langa, Cape Town',
     medium: 'Curated by Nqaba Shakes Mbolekwana',
@@ -33,7 +33,7 @@ export const HERO_SHOWCASE_PLATES: HeroShowcasePlate[] = [
     contextLabel: 'Featured Exhibition',
   },
   {
-    id: 'plate-asina-mali',
+    id: '01950000-0000-4000-8000-000000000002',
     title: 'Asina Mali Supermarket',
     artist: 'Ofentse Seshabela',
     medium: 'Smoke drawing, charcoal and acrylic on paper',
@@ -44,7 +44,7 @@ export const HERO_SHOWCASE_PLATES: HeroShowcasePlate[] = [
     contextLabel: 'Studio Archive',
   },
   {
-    id: 'plate-playshops',
+    id: '01950000-0000-4000-8000-000000000003',
     title: 'UMPHAKATHI 2023 Playshops',
     artist: 'Peter Clarke Art Centre · Cape Town',
     medium: 'Artist Development Programme',
@@ -55,7 +55,7 @@ export const HERO_SHOWCASE_PLATES: HeroShowcasePlate[] = [
     contextLabel: 'UMPHAKATHI Programme',
   },
   {
-    id: 'plate-service-delivery',
+    id: '01950000-0000-4000-8000-000000000004',
     title: 'Service Delivery',
     artist: 'Ofentse Seshabela',
     medium: 'Mixed media collage, smoke drawing and acrylic on canvas',
@@ -67,9 +67,10 @@ export const HERO_SHOWCASE_PLATES: HeroShowcasePlate[] = [
   },
 ];
 
+// All archive fallback records use strictly valid RFC-4122 UUIDs (zero string slug IDs)
 export const SEED_EXHIBITIONS: Exhibition[] = [
   {
-    id: 'exh-umphakathi-2023',
+    id: '11111111-1111-4111-8111-111111111101',
     slug: 'umphakathi-group-exhibition',
     title: 'UMPHAKATHI Group Exhibition',
     subtitle: 'Curated by Nqaba Shakes Mbolekwana · 16 on Lerotholi',
@@ -125,7 +126,7 @@ export const SEED_EXHIBITIONS: Exhibition[] = [
 
 export const SEED_PROJECTS: StudioProject[] = [
   {
-    id: 'proj-playshop-1',
+    id: '22222222-2222-4222-8222-222222222201',
     slug: 'playshop-1-cyanotype-printing',
     programme: 'UMPHAKATHI – Artist Development Programme',
     sequence_number: 1,
@@ -148,7 +149,7 @@ export const SEED_PROJECTS: StudioProject[] = [
     created_at: '2023-01-14T10:00:00Z',
   },
   {
-    id: 'proj-playshop-2',
+    id: '22222222-2222-4222-8222-222222222202',
     slug: 'playshop-2-smoke-drawing',
     programme: 'UMPHAKATHI – Artist Development Programme',
     sequence_number: 2,
@@ -171,7 +172,7 @@ export const SEED_PROJECTS: StudioProject[] = [
     created_at: '2023-01-21T10:00:00Z',
   },
   {
-    id: 'proj-playshop-3',
+    id: '22222222-2222-4222-8222-222222222203',
     slug: 'playshop-3-performance-art',
     programme: 'UMPHAKATHI – Artist Development Programme',
     sequence_number: 3,
@@ -194,7 +195,7 @@ export const SEED_PROJECTS: StudioProject[] = [
     created_at: '2023-01-28T10:00:00Z',
   },
   {
-    id: 'proj-playshop-4',
+    id: '22222222-2222-4222-8222-222222222204',
     slug: 'playshop-4-music-production',
     programme: 'UMPHAKATHI – Artist Development Programme',
     sequence_number: 4,
@@ -217,7 +218,7 @@ export const SEED_PROJECTS: StudioProject[] = [
     created_at: '2023-02-04T10:00:00Z',
   },
   {
-    id: 'proj-playshop-5',
+    id: '22222222-2222-4222-8222-222222222205',
     slug: 'playshop-5-film-photography',
     programme: 'UMPHAKATHI – Artist Development Programme',
     sequence_number: 5,
@@ -241,7 +242,7 @@ export const SEED_PROJECTS: StudioProject[] = [
     created_at: '2023-02-11T10:00:00Z',
   },
   {
-    id: 'proj-playshop-6',
+    id: '22222222-2222-4222-8222-222222222206',
     slug: 'playshop-6-graffiti-art',
     programme: 'UMPHAKATHI – Artist Development Programme',
     sequence_number: 6,
@@ -265,7 +266,7 @@ export const SEED_PROJECTS: StudioProject[] = [
     created_at: '2023-02-18T10:00:00Z',
   },
   {
-    id: 'proj-playshop-7',
+    id: '22222222-2222-4222-8222-222222222207',
     slug: 'playshop-7-film-photographs-development',
     programme: 'UMPHAKATHI – Artist Development Programme',
     sequence_number: 7,
@@ -292,7 +293,7 @@ export const SEED_PROJECTS: StudioProject[] = [
 export const SEED_ARTISTS: Artist[] = [
   // ARTISTS
   {
-    id: 'art-ofentse-artist',
+    id: '33333333-3333-4333-8333-333333333301',
     slug: 'ofentse-seshabela',
     name: 'Ofentse Seshabela',
     role: 'Visual Artist · Founder & Director',
@@ -350,7 +351,7 @@ export const SEED_ARTISTS: Artist[] = [
     created_at: '2023-01-01T00:00:00Z',
   },
   {
-    id: 'art-umphakathi-collective',
+    id: '33333333-3333-4333-8333-333333333302',
     slug: 'umphakathi-2023-artists',
     name: 'UMPHAKATHI 2023 Exhibiting Artists',
     role: 'Group Exhibition Cohort · 16 on Lerotholi',
@@ -392,7 +393,7 @@ export const SEED_ARTISTS: Artist[] = [
 
   // FACILITATORS (All 7 Playshop posters preserved intact here)
   {
-    id: 'fac-khanyi',
+    id: '33333333-3333-4333-8333-333333333311',
     slug: 'khanyi-mawayhi',
     name: 'Khanyi Mawayhi',
     role: 'Playshop 1 Facilitator · Cyanotype Printing',
@@ -405,7 +406,7 @@ export const SEED_ARTISTS: Artist[] = [
     created_at: '2023-01-14T00:00:00Z',
   },
   {
-    id: 'fac-ofentse',
+    id: '33333333-3333-4333-8333-333333333312',
     slug: 'ofentse-seshabela-facilitator',
     name: 'Ofentse Seshabela',
     role: 'Playshop 2 Facilitator · Smoke Drawing',
@@ -418,7 +419,7 @@ export const SEED_ARTISTS: Artist[] = [
     created_at: '2023-01-21T00:00:00Z',
   },
   {
-    id: 'fac-nasfa',
+    id: '33333333-3333-4333-8333-333333333313',
     slug: 'nasfa-ncanywa',
     name: 'Nasfa Ncanywa',
     role: 'Playshop 3 Facilitator · Performance Art',
@@ -431,7 +432,7 @@ export const SEED_ARTISTS: Artist[] = [
     created_at: '2023-01-28T00:00:00Z',
   },
   {
-    id: 'fac-lindisipho',
+    id: '33333333-3333-4333-8333-333333333314',
     slug: 'lindisipho-gulwa',
     name: 'Lindisipho Gulwa',
     role: 'Playshop 4 Facilitator · Music Production',
@@ -444,7 +445,7 @@ export const SEED_ARTISTS: Artist[] = [
     created_at: '2023-02-04T00:00:00Z',
   },
   {
-    id: 'fac-nqaba',
+    id: '33333333-3333-4333-8333-333333333315',
     slug: 'nqaba-shakes-facilitator',
     name: 'Nqaba Shakes Mbolekwana',
     role: 'Playshop 5 Facilitator · Film Photography',
@@ -457,7 +458,7 @@ export const SEED_ARTISTS: Artist[] = [
     created_at: '2023-02-11T00:00:00Z',
   },
   {
-    id: 'fac-baddie',
+    id: '33333333-3333-4333-8333-333333333316',
     slug: 'baddie-bailey',
     name: 'Baddie Bailey',
     role: 'Playshop 6 Facilitator · Graffiti Art',
@@ -470,7 +471,7 @@ export const SEED_ARTISTS: Artist[] = [
     created_at: '2023-02-18T00:00:00Z',
   },
   {
-    id: 'fac-aniek',
+    id: '33333333-3333-4333-8333-333333333317',
     slug: 'aniek-neiwenhuis',
     name: 'Aniek Neiwenhuis',
     role: 'Playshop 7 Facilitator · Photo Developing',
@@ -485,7 +486,7 @@ export const SEED_ARTISTS: Artist[] = [
 
   // CURATORS
   {
-    id: 'cur-nqaba',
+    id: '33333333-3333-4333-8333-333333333321',
     slug: 'nqaba-shakes',
     name: 'Nqaba Shakes',
     role: 'Curator · UMPHAKATHI Group Exhibition',
@@ -499,9 +500,10 @@ export const SEED_ARTISTS: Artist[] = [
   },
 ];
 
+// All 10 storefront preview items use valid RFC-4122 UUIDs
 export const SEED_CATALOGUE: CatalogueItem[] = [
   {
-    id: 'cat-asina-mali',
+    id: '55555555-5555-4555-8555-555555555501',
     title: 'Asina Mali Supermarket',
     category: 'artwork',
     artist_name: 'Ofentse Seshabela',
@@ -518,7 +520,7 @@ export const SEED_CATALOGUE: CatalogueItem[] = [
     created_at: '2025-01-10T10:00:00Z',
   },
   {
-    id: 'cat-silhouettes',
+    id: '55555555-5555-4555-8555-555555555502',
     title: 'Threshold (Silhouettes in Smoke)',
     category: 'artwork',
     artist_name: 'Ofentse Seshabela',
@@ -535,7 +537,7 @@ export const SEED_CATALOGUE: CatalogueItem[] = [
     created_at: '2025-01-09T10:00:00Z',
   },
   {
-    id: 'cat-service-delivery',
+    id: '55555555-5555-4555-8555-555555555503',
     title: 'Service Delivery',
     category: 'artwork',
     artist_name: 'Ofentse Seshabela',
@@ -552,7 +554,7 @@ export const SEED_CATALOGUE: CatalogueItem[] = [
     created_at: '2025-01-08T10:00:00Z',
   },
   {
-    id: 'cat-formation-soot',
+    id: '55555555-5555-4555-8555-555555555504',
     title: 'Formation in Soot',
     category: 'artwork',
     artist_name: 'Ofentse Seshabela',
@@ -569,7 +571,7 @@ export const SEED_CATALOGUE: CatalogueItem[] = [
     created_at: '2025-01-07T10:00:00Z',
   },
   {
-    id: 'cat-township-lines',
+    id: '55555555-5555-4555-8555-555555555505',
     title: 'Township Lines',
     category: 'artwork',
     artist_name: 'Ofentse Seshabela',
@@ -586,7 +588,7 @@ export const SEED_CATALOGUE: CatalogueItem[] = [
     created_at: '2025-01-06T10:00:00Z',
   },
   {
-    id: 'cat-war-is-peace',
+    id: '55555555-5555-4555-8555-555555555506',
     title: 'War Is Peace',
     category: 'artwork',
     artist_name: 'Ofentse Seshabela',
@@ -603,7 +605,7 @@ export const SEED_CATALOGUE: CatalogueItem[] = [
     created_at: '2025-01-05T10:00:00Z',
   },
   {
-    id: 'cat-not-captured',
+    id: '55555555-5555-4555-8555-555555555507',
     title: 'Not Captured',
     category: 'artwork',
     artist_name: 'Ofentse Seshabela',
@@ -620,12 +622,13 @@ export const SEED_CATALOGUE: CatalogueItem[] = [
     created_at: '2025-01-04T10:00:00Z',
   },
   {
-    id: 'cat-umphakathi-tee',
+    id: '55555555-5555-4555-8555-555555555508',
     title: 'UMPHAKATHI Edition Heavyweight Tee',
     category: 'merchandise',
     artist_name: 'Ofentse Seshabela Studio and Projects',
     price_zar: 650,
-    medium: '100% heavyweight 260gsm combed cotton, front wordmark & back metallic-gold artwork print',
+    medium:
+      '100% heavyweight 260gsm combed cotton, front wordmark & back metallic-gold artwork print',
     dimensions: 'Unisex Relaxed Fit · S / M / L / XL',
     year: '2025',
     edition: 'Limited Studio Edition',
@@ -637,7 +640,7 @@ export const SEED_CATALOGUE: CatalogueItem[] = [
     created_at: '2025-02-12T10:00:00Z',
   },
   {
-    id: 'cat-studio-tote',
+    id: '55555555-5555-4555-8555-555555555509',
     title: 'Studio Heavyweight Gallery Tote',
     category: 'merchandise',
     artist_name: 'Ofentse Seshabela Studio and Projects',
@@ -654,7 +657,7 @@ export const SEED_CATALOGUE: CatalogueItem[] = [
     created_at: '2025-01-03T10:00:00Z',
   },
   {
-    id: 'cat-umphakathi-monograph',
+    id: '55555555-5555-4555-8555-555555555510',
     title: 'UMPHAKATHI 2023 Archive Catalogue',
     category: 'product',
     artist_name: 'Ofentse Seshabela Studio and Projects',
@@ -674,7 +677,7 @@ export const SEED_CATALOGUE: CatalogueItem[] = [
 
 export const SEED_NEWS_POSTS: NewsPost[] = [
   {
-    id: 'news-call-visual-artists',
+    id: '44444444-4444-4444-8444-444444444401',
     title: 'UMPHAKATHI — Call for Visual Artists',
     category: 'open_call',
     summary:
@@ -692,7 +695,7 @@ export const SEED_NEWS_POSTS: NewsPost[] = [
     created_at: '2026-12-01T09:00:00Z',
   },
   {
-    id: 'news-hiring-content-creator',
+    id: '44444444-4444-4444-8444-444444444402',
     title: 'We Are Hiring: Content Creator & Digital Communications Assistant',
     category: 'job_opportunity',
     summary:
@@ -710,7 +713,7 @@ export const SEED_NEWS_POSTS: NewsPost[] = [
     created_at: '2026-12-01T08:50:00Z',
   },
   {
-    id: 'news-hiring-arts-administrator',
+    id: '44444444-4444-4444-8444-444444444403',
     title: 'We Are Hiring: Arts Programme Administrator',
     category: 'job_opportunity',
     summary:
@@ -728,7 +731,7 @@ export const SEED_NEWS_POSTS: NewsPost[] = [
     created_at: '2026-12-01T08:40:00Z',
   },
   {
-    id: 'news-hiring-videographer',
+    id: '44444444-4444-4444-8444-444444444404',
     title: 'We Are Hiring: Videographer & Visual Storyteller',
     category: 'job_opportunity',
     summary:
@@ -747,29 +750,6 @@ export const SEED_NEWS_POSTS: NewsPost[] = [
   },
 ];
 
-export const SEED_SUBSCRIBERS: ChannelSubscriber[] = [
-  {
-    id: 'sub-demo-1',
-    email: 'collector@capetownarts.co.za',
-    full_name: 'Thandiwe Mokoena',
-    source: 'exhibitions',
-    is_subscribed: true,
-    unsubscribe_token: '8b2e3d4f-1a2b-4c5d-9e8f-111111111111',
-    subscribed_at: '2025-01-12T09:15:00Z',
-    unsubscribed_at: null,
-  },
-  {
-    id: 'sub-demo-2',
-    email: 'curator@contemporaryza.org',
-    full_name: 'David van der Merwe',
-    source: 'about',
-    is_subscribed: true,
-    unsubscribe_token: '9c3f4e5a-2b3c-4d6e-af90-222222222222',
-    subscribed_at: '2025-01-18T14:40:00Z',
-    unsubscribed_at: null,
-  },
-];
-
+export const SEED_SUBSCRIBERS: ChannelSubscriber[] = [];
 export const SEED_SUBMISSIONS: ArtistSubmission[] = [];
-
 export const SEED_ORDERS: Order[] = [];

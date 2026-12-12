@@ -261,7 +261,16 @@ export function CatalogueAdminTab({ items, onRefresh }: Props) {
       )}
 
       {/* Catalogue Table / Cards */}
-      <div className="divide-y divide-[#E5E5E5] border border-[#E5E5E5] bg-white">
+      {items.length === 0 ? (
+        <div className="border border-[#E5E5E5] bg-white p-10 text-center space-y-2">
+          <h3 className="font-serif text-2xl text-[#111111]">No live shop items yet</h3>
+          <p className="text-sm text-[#525252] max-w-md mx-auto">
+            Your Supabase catalogue is clean and ready. Click <strong>Add New Item</strong> above to
+            publish your first original artwork or piece of studio merchandise.
+          </p>
+        </div>
+      ) : (
+        <div className="divide-y divide-[#E5E5E5] border border-[#E5E5E5] bg-white">
         {items.map((item) => {
           const isEditing = editingId === item.id;
           return (
@@ -364,7 +373,8 @@ export function CatalogueAdminTab({ items, onRefresh }: Props) {
             </div>
           );
         })}
-      </div>
+        </div>
+      )}
     </div>
   );
 }

@@ -117,7 +117,7 @@ export function ArtistSubmissionModal({ open, onOpenChange }: ArtistSubmissionMo
           <div className="space-y-5 border border-[#111111] bg-[#FAFAFA] p-6">
             <div className="flex items-center gap-2.5 text-sm font-medium text-[#111111]">
               <Check className="h-4 w-4" />
-              <span>Submission logged for curatorial review</span>
+              <span>Received — Check your inbox</span>
             </div>
             <div className="space-y-2 text-sm text-[#404040] leading-relaxed">
               <p>
@@ -265,7 +265,12 @@ export function ArtistSubmissionModal({ open, onOpenChange }: ArtistSubmissionMo
             </div>
 
             <div>
-              <Label htmlFor="sub-statement">Description / Artist Statement *</Label>
+              <div className="flex items-baseline justify-between">
+                <Label htmlFor="sub-statement">Description / Artist Statement *</Label>
+                <span className="text-[11px] text-[#737373] tabular-nums">
+                  {description.trim().length} characters
+                </span>
+              </div>
               <Textarea
                 id="sub-statement"
                 required
@@ -346,7 +351,7 @@ export function ArtistSubmissionModal({ open, onOpenChange }: ArtistSubmissionMo
                 {submitting ? (
                   <>
                     <Loader2 className="h-4 w-4 animate-spin" />
-                    Sending...
+                    Sending to the Studio...
                   </>
                 ) : method === 'digital' ? (
                   'Send Digital Submission'

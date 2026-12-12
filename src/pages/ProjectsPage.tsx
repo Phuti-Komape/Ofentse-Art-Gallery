@@ -23,8 +23,10 @@ export function ProjectsPage() {
           <div className="grid gap-8 md:grid-cols-2 lg:grid-cols-12">
             <Link
               to="/projects/umphakathi-2023"
-              className="group lg:col-span-12 border border-[#E5E5E5] bg-white transition-colors duration-300 hover:border-[#111111] grid lg:grid-cols-12 overflow-hidden"
+              data-cursor="Open"
+              className="group relative lg:col-span-12 border border-[#E5E5E5] bg-white transition-colors duration-300 hover:border-[#111111] grid lg:grid-cols-12 overflow-hidden"
             >
+              <span className="pointer-events-none absolute inset-x-0 top-0 z-10 h-[2px] origin-left scale-x-0 bg-[#111111] transition-transform duration-500 ease-out group-hover:scale-x-100" />
               <div className="lg:col-span-6 aspect-[16/11] lg:aspect-auto w-full overflow-hidden bg-[#F4F4F4] border-b lg:border-b-0 lg:border-r border-[#E5E5E5]">
                 <img
                   src="/assets/archive/playshop-2-session.jpg"

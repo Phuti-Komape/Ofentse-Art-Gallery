@@ -1,7 +1,23 @@
 import { Link, useLocation } from 'react-router-dom';
-import { Instagram, LayoutDashboard, Lock, Mail, Youtube } from 'lucide-react';
+import { LayoutDashboard, Lock, Youtube } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
 import { StudioChannelSignup } from './StudioChannelSignup';
+
+function TikTokIcon({ className = 'h-4 w-4' }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" className={className}>
+      <path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-5.2 1.74 2.89 2.89 0 0 1 2.31-4.64 2.93 2.93 0 0 1 .88.13V9.4a6.84 6.84 0 0 0-1-.05A6.33 6.33 0 0 0 5 20.1a6.34 6.34 0 0 0 10.86-4.43v-7a8.16 8.16 0 0 0 4.77 1.52v-3.4a4.85 4.85 0 0 1-1-.1Z" />
+    </svg>
+  );
+}
+
+function XIcon({ className = 'h-4 w-4' }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" className={className}>
+      <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
+    </svg>
+  );
+}
 
 export function Footer() {
   const { user } = useAuth();
@@ -23,7 +39,7 @@ export function Footer() {
           />
         )}
 
-        {/* Centered Studio Brand & Contact Details (no stray pipes, Cape Town 8001) */}
+        {/* Centered Studio Brand & Contact Details (Cape Town 8001, zero stray pipes) */}
         <div
           className={`flex flex-col items-center text-center space-y-5 ${
             !hideFooterNewsletter ? 'border-t border-[#E5E5E5] pt-12' : ''
@@ -70,7 +86,7 @@ export function Footer() {
           </div>
         </div>
 
-        {/* Bottom Copyright & Social Media Icon Buttons */}
+        {/* Bottom Copyright & Official Social Media Icon Buttons */}
         <div className="flex flex-col items-center gap-4 border-t border-[#E5E5E5] pt-8 text-center">
           <div className="text-xs text-[#737373]">
             © {new Date().getFullYear()} Ofentse Seshabela Studio and Projects. All rights reserved.
@@ -78,29 +94,34 @@ export function Footer() {
 
           <div className="flex items-center justify-center gap-3" aria-label="Studio social media">
             <a
-              href="https://www.instagram.com/p/Cw7cGYdt5XZ/"
+              href="https://www.tiktok.com/@ofentseseshabela_studio"
               target="_blank"
-              rel="noreferrer"
-              aria-label="Instagram"
+              rel="noopener noreferrer"
+              aria-label="TikTok (@ofentseseshabela_studio)"
+              title="TikTok (@ofentseseshabela_studio)"
               className="inline-flex h-10 w-10 items-center justify-center border border-[#E5E5E5] bg-[#FAFAFA] text-[#111111] transition-all duration-300 hover:border-[#111111] hover:bg-[#111111] hover:text-white hover:-translate-y-0.5"
             >
-              <Instagram className="h-4 w-4" />
+              <TikTokIcon className="h-4 w-4" />
             </a>
             <a
-              href="https://youtu.be/yfiIMbMKrV4?feature=shared"
+              href="https://www.youtube.com/@ofentseshabelastudio"
               target="_blank"
-              rel="noreferrer"
-              aria-label="YouTube"
+              rel="noopener noreferrer"
+              aria-label="YouTube (@ofentseshabelastudio)"
+              title="YouTube (@ofentseshabelastudio)"
               className="inline-flex h-10 w-10 items-center justify-center border border-[#E5E5E5] bg-[#FAFAFA] text-[#111111] transition-all duration-300 hover:border-[#111111] hover:bg-[#111111] hover:text-white hover:-translate-y-0.5"
             >
               <Youtube className="h-4 w-4" />
             </a>
             <a
-              href="mailto:ogseshabela@gmail.com"
-              aria-label="Email Ofentse Seshabela Studio and Projects"
+              href="https://x.com/_osstudio"
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="X (@_osstudio)"
+              title="X (@_osstudio)"
               className="inline-flex h-10 w-10 items-center justify-center border border-[#E5E5E5] bg-[#FAFAFA] text-[#111111] transition-all duration-300 hover:border-[#111111] hover:bg-[#111111] hover:text-white hover:-translate-y-0.5"
             >
-              <Mail className="h-4 w-4" />
+              <XIcon className="h-3.5 w-3.5" />
             </a>
           </div>
         </div>

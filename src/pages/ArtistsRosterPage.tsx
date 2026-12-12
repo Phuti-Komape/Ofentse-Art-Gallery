@@ -78,8 +78,10 @@ export function ArtistsRosterPage() {
                 <Reveal key={artist.id} delayMs={idx * 80}>
                   <Link
                     to={`/artists/${slug}`}
-                    className="group flex h-full flex-col border border-[#E5E5E5] bg-white transition-colors duration-300 hover:border-[#111111]"
+                    data-cursor="View"
+                    className="group relative flex h-full flex-col border border-[#E5E5E5] bg-white transition-colors duration-300 hover:border-[#111111]"
                   >
+                    <span className="pointer-events-none absolute inset-x-0 top-0 z-10 h-[2px] origin-left scale-x-0 bg-[#111111] transition-transform duration-500 ease-out group-hover:scale-x-100" />
                     <div className="aspect-[16/11] w-full overflow-hidden border-b border-[#E5E5E5] bg-[#F4F4F4]">
                       <img
                         src={artist.portrait_url}

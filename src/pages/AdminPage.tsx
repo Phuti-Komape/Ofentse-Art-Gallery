@@ -56,12 +56,12 @@ export function AdminPage() {
       const [cat, sub, exh, proj, chan, ord, news, art] = await Promise.all([
         fetchCatalogueItems(),
         fetchArtistSubmissions(),
-        fetchExhibitions(),
-        fetchProjects(),
+        fetchExhibitions(true),
+        fetchProjects(true),
         fetchSubscribers(),
         fetchOrders(),
-        fetchNewsPosts(true),
-        fetchArtists(),
+        fetchNewsPosts(true, true),
+        fetchArtists(true),
       ]);
       setCatalogue(cat);
       setSubmissions(sub);

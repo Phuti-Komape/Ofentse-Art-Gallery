@@ -60,6 +60,7 @@ export function ArtworkPage() {
     return (
       <article
         key={item.id}
+        data-cursor="View"
         onClick={() => setSelectedItem(item)}
         role="button"
         tabIndex={0}

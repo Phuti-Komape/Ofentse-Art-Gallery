@@ -71,11 +71,11 @@ export function StudioChannelSignup({
             <div className="border border-[#111111] bg-[#FAFAFA] p-4 sm:p-5 space-y-2">
               <div className="flex items-center gap-2 text-sm font-medium text-[#111111]">
                 <Check className="h-4 w-4" />
-                <span>You are subscribed ({confirmedEmail})</span>
+                <span>Received — Check your inbox ({confirmedEmail})</span>
               </div>
               <p className="text-xs text-[#525252] leading-relaxed">
-                A welcome confirmation has been dispatched to your inbox with your personal opt-out
-                link. You can manage your preference anytime via{' '}
+                You are now on the studio dispatch list. A welcome note with your one-click opt-out
+                link is on its way—you can also adjust your preference anytime via{' '}
                 <Link
                   to={`/unsubscribe?token=${confirmedToken}`}
                   className="underline text-[#111111] hover:opacity-75"
@@ -89,7 +89,7 @@ export function StudioChannelSignup({
                 onClick={() => setConfirmedToken(null)}
                 className="text-xs text-[#525252] underline hover:text-[#111111]"
               >
-                Subscribe another email
+                Add another email address
               </button>
             </div>
           ) : (
@@ -123,7 +123,14 @@ export function StudioChannelSignup({
               </div>
               <div className="sm:col-span-3">
                 <Button type="submit" disabled={submitting} className="w-full">
-                  {submitting ? <Loader2 className="h-4 w-4 animate-spin" /> : 'Subscribe'}
+                  {submitting ? (
+                    <>
+                      <Loader2 className="h-4 w-4 animate-spin" />
+                      <span>Joining...</span>
+                    </>
+                  ) : (
+                    'Subscribe'
+                  )}
                 </Button>
               </div>
             </form>

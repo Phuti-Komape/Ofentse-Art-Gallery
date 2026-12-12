@@ -27,19 +27,49 @@ import type {
 } from '@/types/database';
 
 // -----------------------------------------------------------------------------
-// LocalStorage fallback store (used only when VITE_SUPABASE_URL is not yet set)
+// Strict PostgreSQL UUID validation & legacy localStorage cleanup
 // -----------------------------------------------------------------------------
 
-const STORAGE_PREFIX = 'ossp_store_v4_';
+const UUID_REGEX =
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+export function isValidUuid(id: string | null | undefined): boolean {
+  return Boolean(id && UUID_REGEX.test(id.trim()));
+}
+
+const STORAGE_PREFIX = 'ossp_store_v6_uuid_';
+
+// Scrub any stale legacy string-slug mock caches from previous versions
+try {
+  if (typeof localStorage !== 'undefined') {
+    for (let i = localStorage.length - 1; i >= 0; i--) {
+      const k = localStorage.key(i);
+      if (
+        k &&
+        (k.startsWith('ossp_store_v1_') ||
+          k.startsWith('ossp_store_v2_') ||
+          k.startsWith('ossp_store_v3_') ||
+          k.startsWith('ossp_store_v4_') ||
+          k.startsWith('ossp_store_v5_'))
+      ) {
+        localStorage.removeItem(k);
+      }
+    }
+  }
+} catch {
+  // ignore storage errors
+}
 
 function readLocal<T extends { id?: string }>(key: string, seed: T[]): T[] {
   try {
     const raw = localStorage.getItem(STORAGE_PREFIX + key);
     if (!raw) {
-      localStorage.setItem(STORAGE_PREFIX + key, JSON.stringify(seed));
-      return [...seed];
+      const validSeed = seed.filter((item) => !item.id || isValidUuid(item.id));
+      localStorage.setItem(STORAGE_PREFIX + key, JSON.stringify(validSeed));
+      return [...validSeed];
     }
-    return JSON.parse(raw) as T[];
+    const parsed = JSON.parse(raw) as T[];
+    return parsed.filter((item) => !item.id || isValidUuid(item.id));
   } catch {
     return [...seed];
   }
@@ -97,22 +127,30 @@ export async function uploadStorageFile(
 }
 
 // -----------------------------------------------------------------------------
-// Transactional Email Dispatch (Supabase Edge Function: send-email)
+// Transactional Email Dispatch (send-studio-email with send-email fallback)
 // -----------------------------------------------------------------------------
 
 async function triggerEmailFunction(type: string, data: Record<string, unknown>): Promise<void> {
   if (!supabase) return;
   try {
+    const first = await supabase.functions.invoke('send-studio-email', {
+      body: { type, data },
+    });
+    if (!first.error) return;
+  } catch {
+    // fallback to send-email below
+  }
+  try {
     await supabase.functions.invoke('send-email', {
       body: { type, data },
     });
   } catch (err) {
-    console.warn('[OSSP] send-email edge function unavailable or unconfigured:', err);
+    console.warn('[OSSP] Email edge function unavailable or unconfigured:', err);
   }
 }
 
 // -----------------------------------------------------------------------------
-// CATALOGUE ITEMS (Artworks, Merchandise & Products)
+// CATALOGUE ITEMS (Artworks, Merchandise & Products) — Strictly Real Supabase Rows
 // -----------------------------------------------------------------------------
 
 export async function fetchCatalogueItems(): Promise<CatalogueItem[]> {
@@ -123,12 +161,12 @@ export async function fetchCatalogueItems(): Promise<CatalogueItem[]> {
         .select('*')
         .order('created_at', { ascending: false });
       if (!error && data && data.length > 0) {
-        return (data as CatalogueItem[]).sort(
-          (a, b) => Number(Boolean(b.featured)) - Number(Boolean(a.featured))
-        );
+        return (data as CatalogueItem[])
+          .filter((item) => isValidUuid(item.id))
+          .sort((a, b) => Number(Boolean(b.featured)) - Number(Boolean(a.featured)));
       }
     } catch (err) {
-      console.warn('[OSSP] Falling back to studio seed catalogue:', err);
+      console.warn('[OSSP] Falling back to studio preview catalogue:', err);
     }
   }
   return readLocal<CatalogueItem>('catalogue_items', SEED_CATALOGUE);
@@ -160,16 +198,19 @@ export async function updateCatalogueItem(
   id: string,
   updates: Partial<CatalogueItem>
 ): Promise<CatalogueItem> {
-  if (supabase) {
+  if (supabase && isValidUuid(id)) {
     const { data, error } = await supabase
       .from('catalogue_items')
       .update(updates)
       .eq('id', id)
       .select('*')
-      .single();
+      .maybeSingle();
+    if (!error && data) {
+      return data as CatalogueItem;
+    }
     if (error) throw error;
-    return data as CatalogueItem;
   }
+  // If the item is currently in the local preview set (not yet inserted into Supabase), update locally cleanly
   const items = readLocal<CatalogueItem>('catalogue_items', SEED_CATALOGUE);
   let updatedItem: CatalogueItem | null = null;
   const next = items.map((item) => {
@@ -185,10 +226,9 @@ export async function updateCatalogueItem(
 }
 
 export async function deleteCatalogueItem(id: string): Promise<void> {
-  if (supabase) {
+  if (supabase && isValidUuid(id)) {
     const { error } = await supabase.from('catalogue_items').delete().eq('id', id);
     if (error) throw error;
-    return;
   }
   const items = readLocal<CatalogueItem>('catalogue_items', SEED_CATALOGUE);
   writeLocal(
@@ -201,21 +241,21 @@ export async function deleteCatalogueItem(id: string): Promise<void> {
 // EXHIBITIONS
 // -----------------------------------------------------------------------------
 
-export async function fetchExhibitions(): Promise<Exhibition[]> {
+export async function fetchExhibitions(adminOnly = false): Promise<Exhibition[]> {
   if (supabase) {
-    try {
-      const { data, error } = await supabase
-        .from('exhibitions')
-        .select('*')
-        .order('created_at', { ascending: false });
-      if (!error && data && data.length > 0) {
-        return data as Exhibition[];
-      }
-    } catch (err) {
-      console.warn('[OSSP] Falling back to studio seed exhibitions:', err);
+    const { data, error } = await supabase
+      .from('exhibitions')
+      .select('*')
+      .order('created_at', { ascending: false });
+    if (error) {
+      if (adminOnly) throw error;
+      console.warn('[OSSP] Public exhibitions fallback:', error.message);
+      return readLocal<Exhibition>('exhibitions', SEED_EXHIBITIONS);
     }
+    const rows = ((data as Exhibition[]) ?? []).filter((e) => isValidUuid(e.id));
+    if (adminOnly || rows.length > 0) return rows;
   }
-  return readLocal<Exhibition>('exhibitions', SEED_EXHIBITIONS);
+  return adminOnly ? [] : readLocal<Exhibition>('exhibitions', SEED_EXHIBITIONS);
 }
 
 export async function createExhibition(
@@ -241,6 +281,14 @@ export async function updateExhibition(
   updates: Partial<Exhibition>
 ): Promise<Exhibition> {
   if (supabase) {
+    if (!isValidUuid(id)) {
+      const items = readLocal<Exhibition>('exhibitions', []);
+      writeLocal(
+        'exhibitions',
+        items.filter((e) => e.id !== id)
+      );
+      throw new Error('Removed non-UUID local entry. Add or edit live Supabase exhibitions below.');
+    }
     const { data, error } = await supabase
       .from('exhibitions')
       .update(updates)
@@ -266,6 +314,14 @@ export async function updateExhibition(
 
 export async function deleteExhibition(id: string): Promise<void> {
   if (supabase) {
+    if (!isValidUuid(id)) {
+      const items = readLocal<Exhibition>('exhibitions', []);
+      writeLocal(
+        'exhibitions',
+        items.filter((e) => e.id !== id)
+      );
+      return;
+    }
     const { error } = await supabase.from('exhibitions').delete().eq('id', id);
     if (error) throw error;
     return;
@@ -281,22 +337,24 @@ export async function deleteExhibition(id: string): Promise<void> {
 // PROJECTS & PLAYSHOPS
 // -----------------------------------------------------------------------------
 
-export async function fetchProjects(): Promise<StudioProject[]> {
+export async function fetchProjects(adminOnly = false): Promise<StudioProject[]> {
   if (supabase) {
-    try {
-      const { data, error } = await supabase.from('projects').select('*');
-      if (!error && data && data.length > 0) {
-        return (data as StudioProject[]).sort(
-          (a, b) => (a.sequence_number ?? 99) - (b.sequence_number ?? 99)
-        );
-      }
-    } catch (err) {
-      console.warn('[OSSP] Falling back to studio seed projects:', err);
+    const { data, error } = await supabase.from('projects').select('*');
+    if (error) {
+      if (adminOnly) throw error;
+      console.warn('[OSSP] Public projects fallback:', error.message);
+      return readLocal<StudioProject>('projects', SEED_PROJECTS);
     }
+    const rows = ((data as StudioProject[]) ?? [])
+      .filter((p) => isValidUuid(p.id))
+      .sort((a, b) => (a.sequence_number ?? 99) - (b.sequence_number ?? 99));
+    if (adminOnly || rows.length > 0) return rows;
   }
-  return readLocal<StudioProject>('projects', SEED_PROJECTS).sort(
-    (a, b) => a.sequence_number - b.sequence_number
-  );
+  return adminOnly
+    ? []
+    : readLocal<StudioProject>('projects', SEED_PROJECTS).sort(
+        (a, b) => a.sequence_number - b.sequence_number
+      );
 }
 
 export async function createProject(
@@ -318,6 +376,14 @@ export async function updateProject(
   updates: Partial<StudioProject>
 ): Promise<StudioProject> {
   if (supabase) {
+    if (!isValidUuid(id)) {
+      const items = readLocal<StudioProject>('projects', []);
+      writeLocal(
+        'projects',
+        items.filter((p) => p.id !== id)
+      );
+      throw new Error('Removed non-UUID local entry.');
+    }
     const { data, error } = await supabase
       .from('projects')
       .update(updates)
@@ -343,6 +409,14 @@ export async function updateProject(
 
 export async function deleteProject(id: string): Promise<void> {
   if (supabase) {
+    if (!isValidUuid(id)) {
+      const items = readLocal<StudioProject>('projects', []);
+      writeLocal(
+        'projects',
+        items.filter((p) => p.id !== id)
+      );
+      return;
+    }
     const { error } = await supabase.from('projects').delete().eq('id', id);
     if (error) throw error;
     return;
@@ -358,18 +432,22 @@ export async function deleteProject(id: string): Promise<void> {
 // ARTISTS DIRECTORY
 // -----------------------------------------------------------------------------
 
-export async function fetchArtists(): Promise<Artist[]> {
+export async function fetchArtists(adminOnly = false): Promise<Artist[]> {
   if (supabase) {
-    try {
-      const { data, error } = await supabase.from('artists').select('*');
-      if (!error && data && data.length > 0) {
-        return (data as Artist[]).sort((a, b) => (a.sort_order ?? 99) - (b.sort_order ?? 99));
-      }
-    } catch (err) {
-      console.warn('[OSSP] Falling back to studio seed artists:', err);
+    const { data, error } = await supabase.from('artists').select('*');
+    if (error) {
+      if (adminOnly) throw error;
+      console.warn('[OSSP] Public artists fallback:', error.message);
+      return readLocal<Artist>('artists', SEED_ARTISTS);
     }
+    const rows = ((data as Artist[]) ?? [])
+      .filter((a) => isValidUuid(a.id))
+      .sort((a, b) => (a.sort_order ?? 99) - (b.sort_order ?? 99));
+    if (adminOnly || rows.length > 0) return rows;
   }
-  return readLocal<Artist>('artists', SEED_ARTISTS).sort((a, b) => a.sort_order - b.sort_order);
+  return adminOnly
+    ? []
+    : readLocal<Artist>('artists', SEED_ARTISTS).sort((a, b) => a.sort_order - b.sort_order);
 }
 
 export async function createArtist(payload: Omit<Artist, 'id' | 'created_at'>): Promise<Artist> {
@@ -386,6 +464,14 @@ export async function createArtist(payload: Omit<Artist, 'id' | 'created_at'>): 
 
 export async function updateArtist(id: string, updates: Partial<Artist>): Promise<Artist> {
   if (supabase) {
+    if (!isValidUuid(id)) {
+      const list = readLocal<Artist>('artists', []);
+      writeLocal(
+        'artists',
+        list.filter((a) => a.id !== id)
+      );
+      throw new Error('Removed non-UUID local entry.');
+    }
     const { data, error } = await supabase
       .from('artists')
       .update(updates)
@@ -411,6 +497,14 @@ export async function updateArtist(id: string, updates: Partial<Artist>): Promis
 
 export async function deleteArtist(id: string): Promise<void> {
   if (supabase) {
+    if (!isValidUuid(id)) {
+      const list = readLocal<Artist>('artists', []);
+      writeLocal(
+        'artists',
+        list.filter((a) => a.id !== id)
+      );
+      return;
+    }
     const { error } = await supabase.from('artists').delete().eq('id', id);
     if (error) throw error;
     return;
@@ -447,7 +541,7 @@ export async function fetchArtistSubmissions(): Promise<ArtistSubmission[]> {
       .select('*')
       .order('created_at', { ascending: false });
     if (error) throw error;
-    return (data as ArtistSubmission[]) ?? [];
+    return ((data as ArtistSubmission[]) ?? []).filter((s) => isValidUuid(s.id));
   }
   return readLocal<ArtistSubmission>('artist_submissions', SEED_SUBMISSIONS);
 }
@@ -489,7 +583,6 @@ export async function submitArtistWork(input: CreateSubmissionInput): Promise<Ar
     writeLocal('artist_submissions', [created, ...existing]);
   }
 
-  // Trigger automated Submission Receipt Email to artist + admin alert to ogseshabela@gmail.com
   await triggerEmailFunction('submission_receipt', {
     artistName: created.artist_name,
     artistEmail: created.artist_email,
@@ -528,7 +621,7 @@ export async function approveAndPublishSubmission(
   });
 
   let updatedSubmission: ArtistSubmission;
-  if (supabase) {
+  if (supabase && isValidUuid(submission.id)) {
     const { data, error } = await supabase
       .from('artist_submissions')
       .update({
@@ -568,6 +661,14 @@ export async function updateSubmissionStatus(
   review_status: ArtistSubmission['review_status']
 ): Promise<void> {
   if (supabase) {
+    if (!isValidUuid(id)) {
+      const list = readLocal<ArtistSubmission>('artist_submissions', []);
+      writeLocal(
+        'artist_submissions',
+        list.filter((s) => s.id !== id)
+      );
+      return;
+    }
     const { error } = await supabase
       .from('artist_submissions')
       .update({ review_status })
@@ -655,6 +756,7 @@ export async function subscribeToStudioChannel(
 export async function unsubscribeByToken(
   token: string
 ): Promise<{ email: string; is_subscribed: boolean } | null> {
+  if (!isValidUuid(token)) return null;
   if (supabase) {
     const { data, error } = await supabase.rpc('unsubscribe_by_token', { p_token: token });
     if (error) throw error;
@@ -679,6 +781,7 @@ export async function unsubscribeByToken(
 export async function resubscribeByToken(
   token: string
 ): Promise<{ email: string; is_subscribed: boolean } | null> {
+  if (!isValidUuid(token)) return null;
   if (supabase) {
     const { data, error } = await supabase.rpc('resubscribe_by_token', { p_token: token });
     if (error) throw error;
@@ -708,7 +811,7 @@ export async function fetchSubscribers(): Promise<ChannelSubscriber[]> {
       .select('*')
       .order('subscribed_at', { ascending: false });
     if (error) throw error;
-    return (data as ChannelSubscriber[]) ?? [];
+    return ((data as ChannelSubscriber[]) ?? []).filter((s) => isValidUuid(s.id));
   }
   return readLocal<ChannelSubscriber>('channel_subscribers', SEED_SUBSCRIBERS);
 }
@@ -752,7 +855,7 @@ export interface CreateOrderInput {
 export async function createPendingOrder(input: CreateOrderInput): Promise<Order> {
   const orderPayload = {
     order_reference: generateOrderReference(),
-    catalogue_item_id: input.item.id,
+    catalogue_item_id: isValidUuid(input.item.id) ? input.item.id : null,
     item_title: input.item.title,
     item_type: input.item.category,
     artist_name: input.item.artist_name,
@@ -790,9 +893,7 @@ export async function confirmOrderPayment(
   order: Order,
   paymentReference = `STG-${Date.now()}`
 ): Promise<Order> {
-  if (supabase) {
-    // Prefer calling the payment-webhook Edge Function so payment confirmation,
-    // artwork lock ('sold'), and buyer/admin emails execute atomically server-side.
+  if (supabase && isValidUuid(order.id)) {
     const { data: fnData, error: fnErr } = await supabase.functions.invoke('payment-webhook', {
       body: {
         orderId: order.id,
@@ -804,7 +905,6 @@ export async function confirmOrderPayment(
       return fnData.order as Order;
     }
 
-    // Fallback to direct RPC + send-email if Edge Function isn't deployed yet
     const { data: rpcOrder, error: rpcErr } = await supabase.rpc('confirm_order_payment', {
       p_order_id: order.id,
       p_payment_reference: paymentReference,
@@ -825,7 +925,6 @@ export async function confirmOrderPayment(
     return rpcOrder as Order;
   }
 
-  // Local fallback: mark order paid AND lock unique artwork to 'sold'
   const orders = readLocal<Order>('orders', SEED_ORDERS);
   const confirmed: Order = {
     ...order,
@@ -858,7 +957,7 @@ export async function fetchOrders(): Promise<Order[]> {
       .select('*')
       .order('created_at', { ascending: false });
     if (error) throw error;
-    return (data as Order[]) ?? [];
+    return ((data as Order[]) ?? []).filter((o) => isValidUuid(o.id));
   }
   return readLocal<Order>('orders', SEED_ORDERS);
 }
@@ -868,6 +967,9 @@ export async function updateOrderFulfillment(
   fulfillment_status: FulfillmentStatus
 ): Promise<Order> {
   if (supabase) {
+    if (!isValidUuid(orderId)) {
+      throw new Error('Order ID is not a valid UUID.');
+    }
     const { data, error } = await supabase
       .from('orders')
       .update({ fulfillment_status })
@@ -895,21 +997,30 @@ export async function updateOrderFulfillment(
 // NEWS, OPEN CALLS & JOB OPPORTUNITIES (public.news_posts)
 // -----------------------------------------------------------------------------
 
-export async function fetchNewsPosts(includeDrafts = false): Promise<NewsPost[]> {
+export async function fetchNewsPosts(
+  includeDrafts = false,
+  adminOnly = false
+): Promise<NewsPost[]> {
   if (supabase) {
-    try {
-      let query = supabase.from('news_posts').select('*');
-      if (!includeDrafts) {
-        query = query.eq('published', true);
-      }
-      const { data, error } = await query;
-      if (!error && data && data.length > 0) {
-        return (data as NewsPost[]).sort((a, b) => (a.sort_order ?? 99) - (b.sort_order ?? 99));
-      }
-    } catch (err) {
-      console.warn('[OSSP] Falling back to studio seed news posts:', err);
+    let query = supabase.from('news_posts').select('*');
+    if (!includeDrafts) {
+      query = query.eq('published', true);
     }
+    const { data, error } = await query;
+    if (error) {
+      if (adminOnly) {
+        // Gracefully return empty if news_posts migration hasn't been executed yet
+        console.warn('[OSSP] news_posts query error:', error.message);
+        return [];
+      }
+      return readLocal<NewsPost>('news_posts', SEED_NEWS_POSTS);
+    }
+    const rows = ((data as NewsPost[]) ?? [])
+      .filter((n) => isValidUuid(n.id))
+      .sort((a, b) => (a.sort_order ?? 99) - (b.sort_order ?? 99));
+    if (adminOnly || rows.length > 0) return rows;
   }
+  if (adminOnly) return [];
   const posts = readLocal<NewsPost>('news_posts', SEED_NEWS_POSTS).sort(
     (a, b) => (a.sort_order ?? 99) - (b.sort_order ?? 99)
   );
@@ -936,6 +1047,14 @@ export async function createNewsPost(
 
 export async function updateNewsPost(id: string, updates: Partial<NewsPost>): Promise<NewsPost> {
   if (supabase) {
+    if (!isValidUuid(id)) {
+      const list = readLocal<NewsPost>('news_posts', []);
+      writeLocal(
+        'news_posts',
+        list.filter((n) => n.id !== id)
+      );
+      throw new Error('Removed non-UUID local entry.');
+    }
     const { data, error } = await supabase
       .from('news_posts')
       .update(updates)
@@ -961,6 +1080,14 @@ export async function updateNewsPost(id: string, updates: Partial<NewsPost>): Pr
 
 export async function deleteNewsPost(id: string): Promise<void> {
   if (supabase) {
+    if (!isValidUuid(id)) {
+      const list = readLocal<NewsPost>('news_posts', []);
+      writeLocal(
+        'news_posts',
+        list.filter((n) => n.id !== id)
+      );
+      return;
+    }
     const { error } = await supabase.from('news_posts').delete().eq('id', id);
     if (error) throw error;
     return;

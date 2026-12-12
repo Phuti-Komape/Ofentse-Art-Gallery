@@ -21,7 +21,8 @@ export function ArtistDetailPage() {
   const [artist, setArtist] = useState<Artist | null>(null);
   const [works, setWorks] = useState<ArtistWork[]>([]);
   const [loading, setLoading] = useState(true);
-  const [lightbox, setLightbox] = useState<ArtistWork | null>(null);
+  const [lightboxIdx, setLightboxIdx] = useState<number | null>(null);
+  const lightbox = lightboxIdx !== null ? works[lightboxIdx] ?? null : null;
 
   useEffect(() => {
     let active = true;
@@ -196,11 +197,12 @@ export function ArtistDetailPage() {
                 <article
                   role="button"
                   tabIndex={0}
-                  onClick={() => setLightbox(work)}
+                  data-cursor="View"
+                  onClick={() => setLightboxIdx(idx)}
                   onKeyDown={(e) => {
                     if (e.key === 'Enter' || e.key === ' ') {
                       e.preventDefault();
-                      setLightbox(work);
+                      setLightboxIdx(idx);
                     }
                   }}
                   className="group cursor-pointer flex flex-col"
@@ -237,7 +239,17 @@ export function ArtistDetailPage() {
         alt={lightbox?.title || ''}
         title={lightbox?.title}
         subtitle={[artist.name, lightbox?.medium, lightbox?.year].filter(Boolean).join(' · ')}
-        onClose={() => setLightbox(null)}
+        onClose={() => setLightboxIdx(null)}
+        onPrev={
+          works.length > 1
+            ? () => setLightboxIdx((i) => (i === null ? 0 : i === 0 ? works.length - 1 : i - 1))
+            : undefined
+        }
+        onNext={
+          works.length > 1
+            ? () => setLightboxIdx((i) => (i === null ? 0 : i === works.length - 1 ? 0 : i + 1))
+            : undefined
+        }
       />
     </div>
   );

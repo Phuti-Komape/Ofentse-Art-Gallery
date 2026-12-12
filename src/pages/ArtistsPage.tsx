@@ -69,8 +69,10 @@ export function ArtistsPage() {
             <Reveal key={folder.to} delayMs={idx * 90}>
               <Link
                 to={folder.to}
-                className="group flex h-full flex-col border border-[#E5E5E5] bg-white transition-colors duration-300 hover:border-[#111111]"
+                data-cursor="Open"
+                className="group relative flex h-full flex-col border border-[#E5E5E5] bg-white transition-colors duration-300 hover:border-[#111111]"
               >
+                <span className="pointer-events-none absolute inset-x-0 top-0 h-[2px] origin-left scale-x-0 bg-[#111111] transition-transform duration-500 ease-out group-hover:scale-x-100" />
                 <div className="aspect-[4/4] w-full overflow-hidden border-b border-[#E5E5E5] bg-[#F4F4F4]">
                   <img
                     src={folder.image}
