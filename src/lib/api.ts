@@ -30,7 +30,7 @@ import type {
 // LocalStorage fallback store (used only when VITE_SUPABASE_URL is not yet set)
 // -----------------------------------------------------------------------------
 
-const STORAGE_PREFIX = 'ossp_store_v2_';
+const STORAGE_PREFIX = 'ossp_store_v4_';
 
 function readLocal<T extends { id?: string }>(key: string, seed: T[]): T[] {
   try {
@@ -122,15 +122,14 @@ export async function fetchCatalogueItems(): Promise<CatalogueItem[]> {
         .from('catalogue_items')
         .select('*')
         .order('created_at', { ascending: false });
-      if (!error && data) {
+      if (!error && data && data.length > 0) {
         return (data as CatalogueItem[]).sort(
           (a, b) => Number(Boolean(b.featured)) - Number(Boolean(a.featured))
         );
       }
     } catch (err) {
-      console.warn('[OSSP] Could not load catalogue_items from Supabase:', err);
+      console.warn('[OSSP] Falling back to studio seed catalogue:', err);
     }
-    return [];
   }
   return readLocal<CatalogueItem>('catalogue_items', SEED_CATALOGUE);
 }
@@ -371,6 +370,56 @@ export async function fetchArtists(): Promise<Artist[]> {
     }
   }
   return readLocal<Artist>('artists', SEED_ARTISTS).sort((a, b) => a.sort_order - b.sort_order);
+}
+
+export async function createArtist(payload: Omit<Artist, 'id' | 'created_at'>): Promise<Artist> {
+  if (supabase) {
+    const { data, error } = await supabase.from('artists').insert(payload).select('*').single();
+    if (error) throw error;
+    return data as Artist;
+  }
+  const list = readLocal<Artist>('artists', SEED_ARTISTS);
+  const created: Artist = { ...payload, id: makeUuid(), created_at: new Date().toISOString() };
+  writeLocal('artists', [...list, created]);
+  return created;
+}
+
+export async function updateArtist(id: string, updates: Partial<Artist>): Promise<Artist> {
+  if (supabase) {
+    const { data, error } = await supabase
+      .from('artists')
+      .update(updates)
+      .eq('id', id)
+      .select('*')
+      .single();
+    if (error) throw error;
+    return data as Artist;
+  }
+  const list = readLocal<Artist>('artists', SEED_ARTISTS);
+  let updated: Artist | null = null;
+  const next = list.map((a) => {
+    if (a.id === id) {
+      updated = { ...a, ...updates };
+      return updated;
+    }
+    return a;
+  });
+  writeLocal('artists', next);
+  if (!updated) throw new Error('Artist not found');
+  return updated;
+}
+
+export async function deleteArtist(id: string): Promise<void> {
+  if (supabase) {
+    const { error } = await supabase.from('artists').delete().eq('id', id);
+    if (error) throw error;
+    return;
+  }
+  const list = readLocal<Artist>('artists', SEED_ARTISTS);
+  writeLocal(
+    'artists',
+    list.filter((a) => a.id !== id)
+  );
 }
 
 // -----------------------------------------------------------------------------

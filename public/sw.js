@@ -1,5 +1,5 @@
 const CACHE_NAME = 'ossp-gallery-v1';
-const APP_SHELL = ['/', '/about', '/exhibitions', '/projects', '/projects/umphakathi-2023', '/artists', '/shop', '/artwork', '/news', '/manifest.json'];
+const APP_SHELL = ['/', '/about', '/exhibitions', '/projects', '/projects/umphakathi-2023', '/artists', '/artists/roster', '/artists/curators', '/artists/facilitators', '/shop', '/artwork', '/news', '/manifest.json'];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(

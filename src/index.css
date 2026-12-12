@@ -51,6 +51,74 @@
   }
 }
 
+/* Expressive Museum Motion & Micro-Interactions */
+@keyframes kenBurnsSlow {
+  0% {
+    transform: scale(1.0);
+  }
+  100% {
+    transform: scale(1.07);
+  }
+}
+
+@keyframes heroProgressFill {
+  0% {
+    transform: scaleX(0);
+  }
+  100% {
+    transform: scaleX(1);
+  }
+}
+
+@keyframes menuItemReveal {
+  0% {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes overlayFadeIn {
+  0% {
+    opacity: 0;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+
+.animate-ken-burns {
+  animation: kenBurnsSlow 9s ease-out forwards;
+}
+
+.animate-hero-progress {
+  transform-origin: left center;
+  animation: heroProgressFill 7s linear forwards;
+}
+
+.animate-overlay-in {
+  animation: overlayFadeIn 280ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.animate-menu-item {
+  opacity: 0;
+  animation: menuItemReveal 460ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-ken-burns,
+  .animate-hero-progress,
+  .animate-overlay-in,
+  .animate-menu-item {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}
+
 /* Custom subtle scrollbars */
 ::-webkit-scrollbar {
   width: 6px;

@@ -277,7 +277,7 @@ export function ArtworkCheckoutModal({
                       deliveryMethod === 'studio_collection' ? 'text-white/75' : 'text-[#737373]'
                     }`}
                   >
-                    101 Plein Street, Cape Town, 8000
+                    101 Plein Street, Cape Town, 8001
                   </p>
                 </button>
 
@@ -485,7 +485,7 @@ export function ArtworkCheckoutModal({
               <div className="border-t border-[#E5E5E5] pt-3 text-xs text-[#525252]">
                 {confirmedOrder.delivery_method === 'studio_collection' ? (
                   <span>
-                    <strong>Collection:</strong> 101 Plein Street, Cape Town, 8000 (Free). We will
+                    <strong>Collection:</strong> 101 Plein Street, Cape Town, 8001 (Free). We will
                     contact you on {confirmedOrder.buyer_phone} to arrange viewing &amp; handover.
                   </span>
                 ) : (

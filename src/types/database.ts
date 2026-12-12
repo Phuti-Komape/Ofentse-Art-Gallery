@@ -70,14 +70,25 @@ export interface StudioProject {
   created_at: string;
 }
 
+export interface ArtistWork {
+  title: string;
+  medium: string;
+  year?: string;
+  image_url: string;
+}
+
 export interface Artist {
   id: string;
+  slug?: string;
   name: string;
   role: string;
   section?: ArtistSection;
   disciplines: string[];
   bio: string;
   portrait_url: string;
+  catalogue_pdf_url?: string;
+  works_urls?: string[];
+  works?: ArtistWork[];
   instagram_url?: string;
   featured: boolean;
   sort_order: number;

@@ -302,7 +302,7 @@ export function ArtistSubmissionModal({ open, onOpenChange }: ArtistSubmissionMo
               <div className="space-y-4 border border-[#E5E5E5] bg-[#FAFAFA] p-4">
                 <div className="text-xs text-[#525252]">
                   Physical drop-offs are reviewed by appointment at{' '}
-                  <strong className="text-[#111111]">101 Plein Street, Cape Town, 8000</strong>.
+                  <strong className="text-[#111111]">101 Plein Street, Cape Town, 8001</strong>.
                 </div>
                 <div className="grid gap-4 sm:grid-cols-2">
                   <div>

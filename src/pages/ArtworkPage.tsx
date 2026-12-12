@@ -71,13 +71,13 @@ export function ArtworkPage() {
         }}
         className="group cursor-pointer flex flex-col"
       >
-        <div className="relative aspect-[4/4] w-full overflow-hidden border border-[#E5E5E5] bg-white p-4 sm:p-5 transition-colors group-hover:border-[#111111]">
+        <div className="relative aspect-[4/4] w-full overflow-hidden border border-[#E5E5E5] bg-white p-4 sm:p-5 transition-colors duration-300 group-hover:border-[#111111]">
           <img
             src={item.image_url}
             alt={`${item.title} by ${item.artist_name}`}
             loading="lazy"
             className={cn(
-              'h-full w-full object-contain transition-transform duration-500 group-hover:scale-[1.02]',
+              'h-full w-full object-contain transition-transform duration-700 ease-out group-hover:scale-[1.03]',
               isSold && 'opacity-75'
             )}
           />

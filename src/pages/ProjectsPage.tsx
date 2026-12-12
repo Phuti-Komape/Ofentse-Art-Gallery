@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 import { ArrowRight, Calendar, MapPin } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
+import { Reveal } from '@/components/ui/Reveal';
 
 export function ProjectsPage() {
   return (
@@ -18,18 +19,19 @@ export function ProjectsPage() {
 
       {/* Studio Projects Directory Grid */}
       <section className="mx-auto max-w-gallery px-5 sm:px-8 lg:px-12 py-14 sm:py-20">
-        <div className="grid gap-8 md:grid-cols-2 lg:grid-cols-12">
-          <Link
-            to="/projects/umphakathi-2023"
-            className="group lg:col-span-12 border border-[#E5E5E5] bg-white transition-colors hover:border-[#111111] grid lg:grid-cols-12 overflow-hidden"
-          >
-            <div className="lg:col-span-6 aspect-[16/11] lg:aspect-auto w-full overflow-hidden bg-[#F4F4F4] border-b lg:border-b-0 lg:border-r border-[#E5E5E5]">
-              <img
-                src="/assets/archive/playshop-2-session.jpg"
-                alt="UMPHAKATHI 2023 Artist Development Programme"
-                className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.02]"
-              />
-            </div>
+        <Reveal>
+          <div className="grid gap-8 md:grid-cols-2 lg:grid-cols-12">
+            <Link
+              to="/projects/umphakathi-2023"
+              className="group lg:col-span-12 border border-[#E5E5E5] bg-white transition-colors duration-300 hover:border-[#111111] grid lg:grid-cols-12 overflow-hidden"
+            >
+              <div className="lg:col-span-6 aspect-[16/11] lg:aspect-auto w-full overflow-hidden bg-[#F4F4F4] border-b lg:border-b-0 lg:border-r border-[#E5E5E5]">
+                <img
+                  src="/assets/archive/playshop-2-session.jpg"
+                  alt="UMPHAKATHI 2023 Artist Development Programme"
+                  className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.03]"
+                />
+              </div>
 
             <div className="lg:col-span-6 p-7 sm:p-10 flex flex-col justify-between space-y-6">
               <div className="space-y-4">
@@ -69,11 +71,12 @@ export function ProjectsPage() {
 
               <div className="flex items-center justify-between border-t border-[#E5E5E5] pt-5 text-xs font-medium text-[#111111]">
                 <span>Open UMPHAKATHI 2023 Programme &amp; 7 Playshops</span>
-                <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
+                <ArrowRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1.5" />
               </div>
             </div>
           </Link>
         </div>
+        </Reveal>
       </section>
     </div>
   );

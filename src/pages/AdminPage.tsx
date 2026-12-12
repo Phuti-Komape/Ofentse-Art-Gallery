@@ -4,6 +4,7 @@ import { ArrowLeft, LogOut, RefreshCw } from 'lucide-react';
 import { toast } from 'sonner';
 import { useAuth } from '@/context/AuthContext';
 import {
+  fetchArtists,
   fetchArtistSubmissions,
   fetchCatalogueItems,
   fetchExhibitions,
@@ -15,6 +16,7 @@ import {
 } from '@/lib/api';
 import { formatZar } from '@/lib/utils';
 import type {
+  Artist,
   ArtistSubmission,
   CatalogueItem,
   ChannelSubscriber,
@@ -32,6 +34,7 @@ import { ExhibitionsProjectsAdminTab } from '@/components/admin/ExhibitionsProje
 import { ChannelAdminTab } from '@/components/admin/ChannelAdminTab';
 import { OrdersAdminTab } from '@/components/admin/OrdersAdminTab';
 import { NewsAdminTab } from '@/components/admin/NewsAdminTab';
+import { ArtistsAdminTab } from '@/components/admin/ArtistsAdminTab';
 
 export function AdminPage() {
   const { user, signOut } = useAuth();
@@ -45,11 +48,12 @@ export function AdminPage() {
   const [subscribers, setSubscribers] = useState<ChannelSubscriber[]>([]);
   const [orders, setOrders] = useState<Order[]>([]);
   const [newsPosts, setNewsPosts] = useState<NewsPost[]>([]);
+  const [artists, setArtists] = useState<Artist[]>([]);
 
   const loadAll = useCallback(async () => {
     setLoading(true);
     try {
-      const [cat, sub, exh, proj, chan, ord, news] = await Promise.all([
+      const [cat, sub, exh, proj, chan, ord, news, art] = await Promise.all([
         fetchCatalogueItems(),
         fetchArtistSubmissions(),
         fetchExhibitions(),
@@ -57,6 +61,7 @@ export function AdminPage() {
         fetchSubscribers(),
         fetchOrders(),
         fetchNewsPosts(true),
+        fetchArtists(),
       ]);
       setCatalogue(cat);
       setSubmissions(sub);
@@ -65,6 +70,7 @@ export function AdminPage() {
       setSubscribers(chan);
       setOrders(ord);
       setNewsPosts(news);
+      setArtists(art);
     } catch (err) {
       toast.error((err as Error).message || 'Failed to load studio records.');
     } finally {
@@ -185,6 +191,7 @@ export function AdminPage() {
               <TabsTrigger value="channel">4. Studio Channel</TabsTrigger>
               <TabsTrigger value="orders">5. Orders &amp; Sales</TabsTrigger>
               <TabsTrigger value="news">6. News ({newsPosts.length})</TabsTrigger>
+              <TabsTrigger value="artists">7. Artists ({artists.length})</TabsTrigger>
             </TabsList>
 
             <TabsContent value="catalogue">
@@ -213,6 +220,10 @@ export function AdminPage() {
 
             <TabsContent value="news">
               <NewsAdminTab posts={newsPosts} onRefresh={loadAll} />
+            </TabsContent>
+
+            <TabsContent value="artists">
+              <ArtistsAdminTab artists={artists} onRefresh={loadAll} />
             </TabsContent>
           </Tabs>
         )}

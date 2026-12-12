@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
+import { Reveal } from '@/components/ui/Reveal';
 
 export function AboutPage() {
   return (
@@ -35,7 +36,8 @@ export function AboutPage() {
       {/* Founder & Director Profile (Relocated strictly to /about) */}
       <section className="py-16 sm:py-24">
         <div className="mx-auto max-w-gallery px-5 sm:px-8 lg:px-12">
-          <div className="border border-[#E5E5E5] bg-white p-6 sm:p-10 lg:p-12">
+          <Reveal>
+            <div className="border border-[#E5E5E5] bg-white p-6 sm:p-10 lg:p-12">
             <div className="grid gap-10 lg:grid-cols-12 lg:items-start">
               <div className="lg:col-span-5">
                 <figure className="border border-[#E5E5E5] bg-[#FAFAFA] p-3">
@@ -90,6 +92,7 @@ export function AboutPage() {
               </div>
             </div>
           </div>
+          </Reveal>
         </div>
       </section>
     </div>

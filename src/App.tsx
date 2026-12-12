@@ -10,6 +10,10 @@ import { ExhibitionsPage } from '@/pages/ExhibitionsPage';
 import { ProjectsPage } from '@/pages/ProjectsPage';
 import { Umphakathi2023Page } from '@/pages/Umphakathi2023Page';
 import { ArtistsPage } from '@/pages/ArtistsPage';
+import { ArtistsRosterPage } from '@/pages/ArtistsRosterPage';
+import { ArtistsCuratorsPage } from '@/pages/ArtistsCuratorsPage';
+import { ArtistsFacilitatorsPage } from '@/pages/ArtistsFacilitatorsPage';
+import { ArtistDetailPage } from '@/pages/ArtistDetailPage';
 import { ArtworkPage } from '@/pages/ArtworkPage';
 import { NewsPage } from '@/pages/NewsPage';
 import { UnsubscribePage } from '@/pages/UnsubscribePage';
@@ -38,6 +42,11 @@ export default function App() {
             <Route path="/projects" element={<ProjectsPage />} />
             <Route path="/projects/umphakathi-2023" element={<Umphakathi2023Page />} />
             <Route path="/artists" element={<ArtistsPage />} />
+            <Route path="/artists/roster" element={<ArtistsRosterPage />} />
+            <Route path="/artists/directory" element={<ArtistsRosterPage />} />
+            <Route path="/artists/curators" element={<ArtistsCuratorsPage />} />
+            <Route path="/artists/facilitators" element={<ArtistsFacilitatorsPage />} />
+            <Route path="/artists/:slug" element={<ArtistDetailPage />} />
             <Route path="/shop" element={<ArtworkPage />} />
             <Route path="/artwork" element={<ArtworkPage />} />
             <Route path="/news" element={<NewsPage />} />

@@ -1,33 +1,56 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
-import { LayoutDashboard, LogOut, Menu, X } from 'lucide-react';
+import {
+  ArrowUpRight,
+  Instagram,
+  LayoutDashboard,
+  LogOut,
+  Menu,
+  X,
+  Youtube,
+} from 'lucide-react';
 import { toast } from 'sonner';
 import { useAuth } from '@/context/AuthContext';
 import { cn } from '@/lib/utils';
 
 const NAV_ITEMS = [
-  { label: 'About', to: '/about' },
-  { label: 'Exhibitions', to: '/exhibitions' },
-  { label: 'Projects', to: '/projects' },
-  { label: 'Artists', to: '/artists' },
-  { label: 'Shop', to: '/shop' },
-  { label: 'News', to: '/news' },
+  { label: 'About', to: '/about', caption: 'Studio & Founder' },
+  { label: 'Exhibitions', to: '/exhibitions', caption: 'Curated Presentations' },
+  { label: 'Projects', to: '/projects', caption: 'UMPHAKATHI & Initiatives' },
+  { label: 'Artists', to: '/artists', caption: 'Artists, Curators & Facilitators' },
+  { label: 'Shop', to: '/shop', caption: 'Original Works & Editions' },
+  { label: 'News', to: '/news', caption: 'Open Calls & Opportunities' },
 ];
 
-interface NavbarProps {
-  /** Modular layout switch so the menu can easily be moved back to the side if requested */
-  menuAlignment?: 'centered' | 'side';
-}
-
-export function Navbar({ menuAlignment = 'centered' }: NavbarProps) {
-  const [mobileOpen, setMobileOpen] = useState(false);
+export function Navbar() {
+  const [menuOpen, setMenuOpen] = useState(false);
   const location = useLocation();
   const navigate = useNavigate();
   const { user, signOut } = useAuth();
 
+  // Close menu on route change
+  useEffect(() => {
+    setMenuOpen(false);
+  }, [location.pathname]);
+
+  // Escape key & scroll lock while full-screen menu is open
+  useEffect(() => {
+    if (!menuOpen) return;
+    function onKeyDown(e: KeyboardEvent) {
+      if (e.key === 'Escape') setMenuOpen(false);
+    }
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    window.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener('keydown', onKeyDown);
+    };
+  }, [menuOpen]);
+
   async function handleSignOut() {
     await signOut();
-    setMobileOpen(false);
+    setMenuOpen(false);
     toast.success('Signed out of Studio Admin.');
     navigate('/');
   }
@@ -36,204 +59,224 @@ export function Navbar({ menuAlignment = 'centered' }: NavbarProps) {
     if (isActive) return true;
     if (to === '/shop' && location.pathname === '/artwork') return true;
     if (to === '/projects' && location.pathname.startsWith('/projects/')) return true;
+    if (to === '/artists' && location.pathname.startsWith('/artists/')) return true;
     return false;
   }
 
   return (
-    <header className="sticky top-0 z-40 border-b border-[#E5E5E5] bg-[#FAFAFA]/95 backdrop-blur-sm">
-      <div className="relative mx-auto max-w-gallery px-5 sm:px-8 lg:px-12">
-        {menuAlignment === 'centered' ? (
-          <div className="flex flex-col items-center py-5 sm:py-6">
-            {/* Authenticated Admin Controls (top-right, desktop only when logged in) */}
+    <>
+      <header className="sticky top-0 z-40 border-b border-[#E5E5E5] bg-[#FAFAFA]/95 backdrop-blur-sm">
+        <div className="mx-auto grid h-[76px] sm:h-[84px] max-w-gallery grid-cols-3 items-center px-5 sm:px-8 lg:px-12">
+          {/* Left Architectural Balance (Admin quick indicator on desktop only when signed in) */}
+          <div className="flex items-center">
             {user && (
-              <div className="hidden md:flex items-center gap-2 absolute right-8 lg:right-12 top-5">
-                <Link
-                  to="/admin"
-                  className="inline-flex h-8 items-center gap-1.5 bg-[#111111] px-3 text-[11px] font-medium tracking-[0.02em] text-white transition-colors hover:bg-[#2A2A2A]"
-                >
-                  <LayoutDashboard className="h-3.5 w-3.5" />
-                  <span>Admin Dashboard</span>
-                </Link>
-                <button
-                  type="button"
-                  onClick={handleSignOut}
-                  className="inline-flex h-8 items-center gap-1 border border-[#E5E5E5] bg-white px-2.5 text-[11px] text-[#525252] transition-colors hover:border-[#111111] hover:text-[#111111]"
-                >
-                  <LogOut className="h-3.5 w-3.5" />
-                  <span>Sign Out</span>
-                </button>
-              </div>
-            )}
-
-            {/* Centered Studio Wordmark */}
-            <Link
-              to="/"
-              onClick={() => setMobileOpen(false)}
-              className="flex items-center justify-center focus-visible:outline-none"
-              aria-label="Ofentse Seshabela Studio and Projects Home"
-            >
-              <img
-                src="/assets/brand/logo-black.png"
-                alt="Ofentse Seshabela Studio and Projects"
-                className="h-10 sm:h-12 w-auto object-contain"
-              />
-            </Link>
-
-            {/* Centered Desktop Navigation Directly Underneath Logo */}
-            <nav
-              aria-label="Main navigation"
-              className="hidden md:flex items-center justify-center gap-8 lg:gap-10 mt-4 pt-3 border-t border-[#ECECEC] w-full max-w-2xl"
-            >
-              {NAV_ITEMS.map((item) => (
-                <NavLink
-                  key={item.to}
-                  to={item.to}
-                  className={({ isActive }) =>
-                    cn(
-                      'relative py-1 text-[13px] tracking-[0.04em] transition-colors',
-                      isNavItemActive(item.to, isActive)
-                        ? 'text-[#111111] font-medium after:absolute after:left-0 after:right-0 after:-bottom-1 after:h-[1.5px] after:bg-[#111111]'
-                        : 'text-[#525252] hover:text-[#111111]'
-                    )
-                  }
-                >
-                  {item.label}
-                </NavLink>
-              ))}
-            </nav>
-
-            {/* Centered Mobile Menu Trigger Directly Underneath Logo */}
-            <button
-              type="button"
-              onClick={() => setMobileOpen((prev) => !prev)}
-              aria-expanded={mobileOpen}
-              aria-label="Toggle navigation menu"
-              className="mt-3.5 inline-flex h-10 items-center justify-center gap-2 border border-[#E5E5E5] bg-white px-5 text-xs font-medium tracking-[0.06em] text-[#111111] transition-colors hover:border-[#111111] md:hidden"
-            >
-              {mobileOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
-              <span>{mobileOpen ? 'Close' : 'Menu'}</span>
-            </button>
-          </div>
-        ) : (
-          /* Modular Side-Aligned Fallback Layout */
-          <div className="flex h-[76px] items-center justify-between">
-            <Link
-              to="/"
-              onClick={() => setMobileOpen(false)}
-              className="flex items-center py-2"
-              aria-label="Ofentse Seshabela Studio and Projects Home"
-            >
-              <img
-                src="/assets/brand/logo-black.png"
-                alt="Ofentse Seshabela Studio and Projects"
-                className="h-9 sm:h-10 w-auto object-contain"
-              />
-            </Link>
-
-            <div className="hidden md:flex items-center gap-8">
-              <nav aria-label="Main navigation" className="flex items-center gap-8">
-                {NAV_ITEMS.map((item) => (
-                  <NavLink
-                    key={item.to}
-                    to={item.to}
-                    className={({ isActive }) =>
-                      cn(
-                        'relative py-1 text-[13px] tracking-[0.03em] transition-colors',
-                        isNavItemActive(item.to, isActive)
-                          ? 'text-[#111111] font-medium after:absolute after:left-0 after:right-0 after:-bottom-1 after:h-[1.5px] after:bg-[#111111]'
-                          : 'text-[#525252] hover:text-[#111111]'
-                      )
-                    }
-                  >
-                    {item.label}
-                  </NavLink>
-                ))}
-              </nav>
-              {user && (
-                <div className="flex items-center gap-2 border-l border-[#E5E5E5] pl-6">
-                  <Link
-                    to="/admin"
-                    className="inline-flex h-9 items-center gap-1.5 bg-[#111111] px-3.5 text-xs font-medium text-white"
-                  >
-                    <LayoutDashboard className="h-3.5 w-3.5" />
-                    <span>Admin Dashboard</span>
-                  </Link>
-                  <button
-                    type="button"
-                    onClick={handleSignOut}
-                    className="inline-flex h-9 items-center gap-1.5 border border-[#E5E5E5] bg-white px-3 text-xs text-[#525252]"
-                  >
-                    <LogOut className="h-3.5 w-3.5" />
-                    <span>Sign Out</span>
-                  </button>
-                </div>
-              )}
-            </div>
-
-            <button
-              type="button"
-              onClick={() => setMobileOpen((prev) => !prev)}
-              aria-expanded={mobileOpen}
-              aria-label="Toggle navigation menu"
-              className="inline-flex h-11 w-11 items-center justify-center border border-[#E5E5E5] bg-white text-[#111111] md:hidden"
-            >
-              {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
-            </button>
-          </div>
-        )}
-      </div>
-
-      {/* Mobile Navigation Drawer */}
-      {mobileOpen && (
-        <nav
-          aria-label="Mobile navigation"
-          className="border-t border-[#E5E5E5] bg-white px-5 py-4 md:hidden"
-        >
-          <div className="flex flex-col divide-y divide-[#F0F0F0] text-center">
-            {NAV_ITEMS.map((item) => (
-              <NavLink
-                key={item.to}
-                to={item.to}
-                onClick={() => setMobileOpen(false)}
-                className={({ isActive }) =>
-                  cn(
-                    'py-3.5 text-base transition-colors',
-                    isNavItemActive(item.to, isActive)
-                      ? 'font-medium text-[#111111]'
-                      : 'text-[#525252]'
-                  )
-                }
-              >
-                {item.label}
-              </NavLink>
-            ))}
-          </div>
-
-          {user && (
-            <div className="mt-4 flex flex-col gap-2 border-t border-[#E5E5E5] pt-4">
-              <div className="text-center text-[11px] text-[#737373]">
-                Signed in as {user.email}
-              </div>
               <Link
                 to="/admin"
-                onClick={() => setMobileOpen(false)}
-                className="inline-flex h-11 w-full items-center justify-center gap-2 bg-[#111111] px-4 text-xs font-medium text-white"
+                className="hidden md:inline-flex h-8 items-center gap-1.5 bg-[#111111] px-3 text-[11px] font-medium tracking-[0.02em] text-white transition-colors hover:bg-[#2A2A2A]"
               >
-                <LayoutDashboard className="h-4 w-4" />
+                <LayoutDashboard className="h-3.5 w-3.5" />
                 <span>Admin Dashboard</span>
               </Link>
+            )}
+          </div>
+
+          {/* Exact Horizontally Centered Logo */}
+          <div className="flex justify-center">
+            <Link
+              to="/"
+              onClick={() => setMenuOpen(false)}
+              className="flex items-center justify-center py-1 transition-opacity hover:opacity-80 focus-visible:outline-none"
+              aria-label="Ofentse Seshabela Studio and Projects Home"
+            >
+              <img
+                src="/assets/brand/logo-black.png"
+                alt="Ofentse Seshabela Studio and Projects"
+                className="h-9 sm:h-11 w-auto object-contain"
+              />
+            </Link>
+          </div>
+
+          {/* Top-Right Menu Trigger (+ Sign Out only when authenticated on desktop) */}
+          <div className="flex items-center justify-end gap-2">
+            {user && (
               <button
                 type="button"
                 onClick={handleSignOut}
-                className="inline-flex h-11 w-full items-center justify-center gap-2 border border-[#E5E5E5] bg-[#FAFAFA] px-4 text-xs font-medium text-[#111111]"
+                className="hidden md:inline-flex h-9 items-center gap-1.5 border border-[#E5E5E5] bg-white px-3 text-xs text-[#525252] transition-colors hover:border-[#111111] hover:text-[#111111]"
               >
-                <LogOut className="h-4 w-4" />
+                <LogOut className="h-3.5 w-3.5" />
                 <span>Sign Out</span>
               </button>
+            )}
+
+            <button
+              type="button"
+              onClick={() => setMenuOpen(true)}
+              aria-expanded={menuOpen}
+              aria-controls="fullscreen-studio-menu"
+              aria-label="Open navigation menu"
+              className="group inline-flex h-10 sm:h-11 items-center gap-2.5 border border-[#111111] bg-white px-3.5 sm:px-5 text-xs font-medium tracking-[0.08em] uppercase text-[#111111] transition-all duration-300 hover:bg-[#111111] hover:text-white"
+            >
+              <span className="hidden sm:inline">Menu</span>
+              <Menu className="h-4 w-4 transition-transform duration-300 group-hover:scale-110" />
+            </button>
+          </div>
+        </div>
+      </header>
+
+      {/* Fluid Full-Screen Monochrome Menu Overlay */}
+      {menuOpen && (
+        <div
+          id="fullscreen-studio-menu"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Site navigation"
+          className="fixed inset-0 z-50 flex flex-col bg-[#111111] text-white animate-overlay-in overflow-y-auto"
+        >
+          {/* Overlay Top Bar matching Header Geometry */}
+          <div className="mx-auto grid h-[76px] sm:h-[84px] w-full max-w-gallery shrink-0 grid-cols-3 items-center border-b border-white/15 px-5 sm:px-8 lg:px-12">
+            <div />
+            <div className="flex justify-center">
+              <Link
+                to="/"
+                onClick={() => setMenuOpen(false)}
+                aria-label="Ofentse Seshabela Studio and Projects Home"
+              >
+                <img
+                  src="/assets/brand/logo-white.png"
+                  alt="Ofentse Seshabela Studio and Projects"
+                  className="h-9 sm:h-11 w-auto object-contain"
+                />
+              </Link>
             </div>
-          )}
-        </nav>
+            <div className="flex justify-end">
+              <button
+                type="button"
+                onClick={() => setMenuOpen(false)}
+                aria-label="Close navigation menu"
+                className="inline-flex h-10 sm:h-11 items-center gap-2 border border-white/30 bg-transparent px-3.5 sm:px-5 text-xs font-medium tracking-[0.08em] uppercase text-white transition-all duration-300 hover:bg-white hover:text-[#111111]"
+              >
+                <span className="hidden sm:inline">Close</span>
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+          </div>
+
+          {/* Staggered Editorial Navigation Canvas */}
+          <div className="mx-auto flex w-full max-w-gallery flex-1 flex-col justify-between px-5 sm:px-8 lg:px-12 py-10 sm:py-14">
+            <div className="grid gap-12 lg:grid-cols-12 lg:items-end">
+              <nav aria-label="Full-screen navigation" className="lg:col-span-8">
+                <ul className="divide-y divide-white/10">
+                  {NAV_ITEMS.map((item, idx) => (
+                    <li
+                      key={item.to}
+                      style={{ animationDelay: `${60 + idx * 55}ms` }}
+                      className="animate-menu-item"
+                    >
+                      <NavLink
+                        to={item.to}
+                        onClick={() => setMenuOpen(false)}
+                        className={({ isActive }) =>
+                          cn(
+                            'group flex items-baseline justify-between py-4 sm:py-5 transition-all duration-300 hover:pl-3',
+                            isNavItemActive(item.to, isActive)
+                              ? 'text-white'
+                              : 'text-white/70 hover:text-white'
+                          )
+                        }
+                      >
+                        <div className="flex items-baseline gap-4 sm:gap-6">
+                          <span className="font-serif text-3xl sm:text-5xl lg:text-[54px] leading-none tracking-tight">
+                            {item.label}
+                          </span>
+                          <span className="hidden sm:inline text-xs tracking-[0.04em] text-white/45 transition-colors group-hover:text-white/75">
+                            {item.caption}
+                          </span>
+                        </div>
+                        <ArrowUpRight className="h-5 w-5 shrink-0 text-white/40 transition-all duration-300 group-hover:translate-x-1 group-hover:-translate-y-1 group-hover:text-white" />
+                      </NavLink>
+                    </li>
+                  ))}
+                </ul>
+              </nav>
+
+              {/* Editorial Studio Info & Authenticated Admin Controls */}
+              <div
+                style={{ animationDelay: '380ms' }}
+                className="animate-menu-item lg:col-span-4 space-y-8 lg:border-l lg:border-white/15 lg:pl-10"
+              >
+                <div className="space-y-2.5 text-sm text-white/75">
+                  <div className="text-[11px] uppercase tracking-[0.14em] text-white/45">
+                    Cape Town Studio
+                  </div>
+                  <p>101 Plein Street, Cape Town, 8001</p>
+                  <p>
+                    <a
+                      href="mailto:ogseshabela@gmail.com"
+                      className="underline decoration-white/30 underline-offset-4 hover:text-white hover:decoration-white"
+                    >
+                      ogseshabela@gmail.com
+                    </a>
+                  </p>
+                  <p>
+                    <a
+                      href="tel:+27614521890"
+                      className="underline decoration-white/30 underline-offset-4 hover:text-white hover:decoration-white"
+                    >
+                      +27 61 452 1890
+                    </a>
+                  </p>
+                </div>
+
+                {user && (
+                  <div className="space-y-2.5 border-t border-white/15 pt-6">
+                    <div className="text-[11px] text-white/50">Signed in as {user.email}</div>
+                    <div className="flex flex-col gap-2">
+                      <Link
+                        to="/admin"
+                        onClick={() => setMenuOpen(false)}
+                        className="inline-flex h-11 items-center justify-center gap-2 bg-white px-4 text-xs font-medium text-[#111111] transition-opacity hover:opacity-90"
+                      >
+                        <LayoutDashboard className="h-4 w-4" />
+                        <span>Admin Dashboard</span>
+                      </Link>
+                      <button
+                        type="button"
+                        onClick={handleSignOut}
+                        className="inline-flex h-11 items-center justify-center gap-2 border border-white/30 px-4 text-xs font-medium text-white transition-colors hover:border-white"
+                      >
+                        <LogOut className="h-4 w-4" />
+                        <span>Sign Out</span>
+                      </button>
+                    </div>
+                  </div>
+                )}
+
+                <div className="flex items-center gap-3 pt-2">
+                  <a
+                    href="https://www.instagram.com/p/Cw7cGYdt5XZ/"
+                    target="_blank"
+                    rel="noreferrer"
+                    aria-label="Instagram"
+                    className="inline-flex h-10 w-10 items-center justify-center border border-white/25 text-white transition-colors hover:bg-white hover:text-[#111111]"
+                  >
+                    <Instagram className="h-4 w-4" />
+                  </a>
+                  <a
+                    href="https://youtu.be/yfiIMbMKrV4?feature=shared"
+                    target="_blank"
+                    rel="noreferrer"
+                    aria-label="YouTube"
+                    className="inline-flex h-10 w-10 items-center justify-center border border-white/25 text-white transition-colors hover:bg-white hover:text-[#111111]"
+                  >
+                    <Youtube className="h-4 w-4" />
+                  </a>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
       )}
-    </header>
+    </>
   );
 }

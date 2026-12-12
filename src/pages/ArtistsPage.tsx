@@ -1,58 +1,43 @@
-import { useEffect, useMemo, useState } from 'react';
-import { Upload } from 'lucide-react';
-import { fetchArtists } from '@/lib/api';
-import type { Artist } from '@/types/database';
+import { useState } from 'react';
+import { Link } from 'react-router-dom';
+import { ArrowRight, Upload } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { Skeleton } from '@/components/ui/skeleton';
+import { Reveal } from '@/components/ui/Reveal';
 import { ArtistSubmissionModal } from '@/components/modals/ArtistSubmissionModal';
 
-function inferSection(artist: Artist): 'artist' | 'facilitator' | 'curator' {
-  if (artist.section) return artist.section;
-  const roleLower = (artist.role || '').toLowerCase();
-  if (roleLower.includes('curator') && !roleLower.includes('playshop')) return 'curator';
-  if (roleLower.includes('facilitator') || roleLower.includes('playshop')) return 'facilitator';
-  return 'artist';
-}
+const DIRECTORY_FOLDERS = [
+  {
+    title: 'Artists',
+    to: '/artists/roster',
+    badge: 'Studio Roster & Collaborators',
+    description:
+      'Explore individual artist profiles, biographies, selected studio works, and downloadable PDF artist catalogues.',
+    image: '/assets/artworks/asina-mali-supermarket.jpg',
+    cta: 'Open Artists Directory',
+  },
+  {
+    title: 'Curators',
+    to: '/artists/curators',
+    badge: 'Curatorial Practice',
+    description:
+      'Meet the guest and studio curators shaping exhibitions, featuring Nqaba Shakes — Curator of the UMPHAKATHI Group Exhibition.',
+    image: '/assets/archive/playshop-5-studio.jpg',
+    cta: 'View Curators',
+  },
+  {
+    title: 'Facilitators',
+    to: '/artists/facilitators',
+    badge: '7 UMPHAKATHI Playshops',
+    description:
+      'Practising artists and specialists who led the UMPHAKATHI workshop series, complete with full-size archival playshop posters.',
+    image: '/assets/archive/playshop-2-poster.jpg',
+    cta: 'View Facilitators & Posters',
+  },
+];
 
 export function ArtistsPage() {
-  const [artists, setArtists] = useState<Artist[]>([]);
-  const [loading, setLoading] = useState(true);
   const [submissionOpen, setSubmissionOpen] = useState(false);
-
-  useEffect(() => {
-    let active = true;
-    fetchArtists()
-      .then((data) => {
-        if (!active) return;
-        const normalized = data.map((a) => ({
-          ...a,
-          name: a.name.replace(/umphakathi/gi, 'UMPHAKATHI'),
-          role: (a.role || '').replace(/umphakathi/gi, 'UMPHAKATHI'),
-          bio: (a.bio || '').replace(/umphakathi/gi, 'UMPHAKATHI'),
-        }));
-        setArtists(normalized);
-      })
-      .finally(() => {
-        if (active) setLoading(false);
-      });
-    return () => {
-      active = false;
-    };
-  }, []);
-
-  const artistEntries = useMemo(
-    () => artists.filter((a) => inferSection(a) === 'artist'),
-    [artists]
-  );
-  const facilitatorEntries = useMemo(
-    () => artists.filter((a) => inferSection(a) === 'facilitator'),
-    [artists]
-  );
-  const curatorEntries = useMemo(
-    () => artists.filter((a) => inferSection(a) === 'curator'),
-    [artists]
-  );
 
   return (
     <div className="bg-[#FAFAFA]">
@@ -61,13 +46,10 @@ export function ArtistsPage() {
         <div className="mx-auto max-w-gallery px-5 sm:px-8 lg:px-12 py-14 sm:py-20">
           <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
             <div className="max-w-2xl space-y-3">
-              <h1 className="font-serif text-4xl sm:text-5xl text-[#111111]">
-                Artists, Facilitators &amp; Curators
-              </h1>
+              <h1 className="font-serif text-4xl sm:text-5xl text-[#111111]">Artists</h1>
               <p className="text-[15px] leading-relaxed text-[#525252]">
-                Visual artists, specialist playshop facilitators, and curators collaborating with
-                Ofentse Seshabela Studio and Projects across Cape Town exhibitions and the
-                UMPHAKATHI development programme.
+                Browse visual artists, curators, and UMPHAKATHI playshop facilitators collaborating
+                with Ofentse Seshabela Studio and Projects.
               </p>
             </div>
             <div className="shrink-0">
@@ -80,176 +62,60 @@ export function ArtistsPage() {
         </div>
       </section>
 
-      <div className="mx-auto max-w-gallery px-5 sm:px-8 lg:px-12 py-14 sm:py-20 space-y-20">
-        {loading ? (
-          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            {Array.from({ length: 6 }).map((_, idx) => (
-              <Skeleton key={idx} className="h-[420px] w-full" />
-            ))}
-          </div>
-        ) : (
-          <>
-            {/* SECTION 1: ARTISTS */}
-            <section aria-labelledby="section-artists" className="space-y-8">
-              <div className="border-b border-[#E5E5E5] pb-4 flex items-baseline justify-between gap-4">
-                <h2 id="section-artists" className="font-serif text-3xl sm:text-4xl text-[#111111]">
-                  Artists
-                </h2>
-                <span className="text-xs text-[#737373]">{artistEntries.length} profiles</span>
-              </div>
-
-              <div className="grid gap-6 md:grid-cols-2">
-                {artistEntries.map((artist) => (
-                  <article
-                    key={artist.id}
-                    className="border border-[#E5E5E5] bg-white flex flex-col"
-                  >
-                    <div className="aspect-[16/10] w-full overflow-hidden border-b border-[#E5E5E5] bg-[#F4F4F4]">
-                      <img
-                        src={artist.portrait_url}
-                        alt={artist.name}
-                        loading="lazy"
-                        className="h-full w-full object-cover"
-                      />
-                    </div>
-                    <div className="p-6 sm:p-7 flex-1 flex flex-col justify-between space-y-4">
-                      <div className="space-y-3">
-                        <div>
-                          <h3 className="font-serif text-2xl text-[#111111]">{artist.name}</h3>
-                          <p className="text-xs text-[#737373] mt-0.5">{artist.role}</p>
-                        </div>
-                        <div className="flex flex-wrap gap-1.5">
-                          {artist.disciplines.map((d) => (
-                            <Badge key={d} variant="muted">
-                              {d}
-                            </Badge>
-                          ))}
-                        </div>
-                        <p className="text-sm text-[#525252] leading-relaxed">{artist.bio}</p>
-                      </div>
-                    </div>
-                  </article>
-                ))}
-              </div>
-            </section>
-
-            {/* SECTION 2: FACILITATORS (Current Playshop Posters Preserved Here) */}
-            <section aria-labelledby="section-facilitators" className="space-y-8">
-              <div className="border-b border-[#E5E5E5] pb-4 flex items-baseline justify-between gap-4">
-                <div>
-                  <h2
-                    id="section-facilitators"
-                    className="font-serif text-3xl sm:text-4xl text-[#111111]"
-                  >
-                    Facilitators
-                  </h2>
-                  <p className="text-sm text-[#525252] mt-1">
-                    Practising artists and specialists who led the UMPHAKATHI Playshop series.
-                  </p>
+      {/* 3 Clickable Directory Folder Cards */}
+      <section className="mx-auto max-w-gallery px-5 sm:px-8 lg:px-12 py-14 sm:py-20 space-y-16">
+        <div className="grid gap-8 md:grid-cols-3">
+          {DIRECTORY_FOLDERS.map((folder, idx) => (
+            <Reveal key={folder.to} delayMs={idx * 90}>
+              <Link
+                to={folder.to}
+                className="group flex h-full flex-col border border-[#E5E5E5] bg-white transition-colors duration-300 hover:border-[#111111]"
+              >
+                <div className="aspect-[4/4] w-full overflow-hidden border-b border-[#E5E5E5] bg-[#F4F4F4]">
+                  <img
+                    src={folder.image}
+                    alt={folder.title}
+                    loading="lazy"
+                    className="h-full w-full object-cover object-top transition-transform duration-700 ease-out group-hover:scale-[1.03]"
+                  />
                 </div>
-                <span className="text-xs text-[#737373] shrink-0">
-                  {facilitatorEntries.length} facilitators
-                </span>
-              </div>
 
-              <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-                {facilitatorEntries.map((facilitator) => (
-                  <article
-                    key={facilitator.id}
-                    className="border border-[#E5E5E5] bg-white flex flex-col"
-                  >
-                    <div className="aspect-[3/4] w-full overflow-hidden border-b border-[#E5E5E5] bg-[#111111]">
-                      <img
-                        src={facilitator.portrait_url}
-                        alt={`${facilitator.name} — ${facilitator.role}`}
-                        loading="lazy"
-                        className="h-full w-full object-contain"
-                      />
-                    </div>
-                    <div className="p-6 flex-1 flex flex-col justify-between space-y-4">
-                      <div className="space-y-3">
-                        <div>
-                          <h3 className="font-serif text-2xl text-[#111111]">
-                            {facilitator.name}
-                          </h3>
-                          <p className="text-xs text-[#737373] mt-0.5">{facilitator.role}</p>
-                        </div>
-                        <div className="flex flex-wrap gap-1.5">
-                          {facilitator.disciplines.map((d) => (
-                            <Badge key={d} variant="muted">
-                              {d}
-                            </Badge>
-                          ))}
-                        </div>
-                        <p className="text-sm text-[#525252] leading-relaxed">{facilitator.bio}</p>
-                      </div>
-                    </div>
-                  </article>
-                ))}
-              </div>
-            </section>
+                <div className="p-6 sm:p-7 flex-1 flex flex-col justify-between space-y-6">
+                  <div className="space-y-3">
+                    <Badge variant="outline">{folder.badge}</Badge>
+                    <h2 className="font-serif text-3xl text-[#111111] transition-transform duration-300 group-hover:translate-x-1">
+                      {folder.title}
+                    </h2>
+                    <p className="text-sm leading-relaxed text-[#525252]">{folder.description}</p>
+                  </div>
 
-            {/* SECTION 3: CURATORS */}
-            <section aria-labelledby="section-curators" className="space-y-8">
-              <div className="border-b border-[#E5E5E5] pb-4 flex items-baseline justify-between gap-4">
-                <h2 id="section-curators" className="font-serif text-3xl sm:text-4xl text-[#111111]">
-                  Curators
-                </h2>
-                <span className="text-xs text-[#737373]">{curatorEntries.length} curators</span>
-              </div>
+                  <div className="flex items-center justify-between border-t border-[#E5E5E5] pt-4 text-xs font-medium text-[#111111]">
+                    <span>{folder.cta}</span>
+                    <ArrowRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1.5" />
+                  </div>
+                </div>
+              </Link>
+            </Reveal>
+          ))}
+        </div>
 
-              <div className="grid gap-6 md:grid-cols-2">
-                {curatorEntries.map((curator) => (
-                  <article
-                    key={curator.id}
-                    className="border border-[#E5E5E5] bg-white flex flex-col"
-                  >
-                    <div className="aspect-[16/10] w-full overflow-hidden border-b border-[#E5E5E5] bg-[#F4F4F4]">
-                      <img
-                        src={curator.portrait_url}
-                        alt={curator.name}
-                        loading="lazy"
-                        className="h-full w-full object-cover"
-                      />
-                    </div>
-                    <div className="p-6 sm:p-7 flex-1 flex flex-col justify-between space-y-4">
-                      <div className="space-y-3">
-                        <div>
-                          <h3 className="font-serif text-2xl text-[#111111]">{curator.name}</h3>
-                          <p className="text-xs text-[#737373] mt-0.5">{curator.role}</p>
-                        </div>
-                        <div className="flex flex-wrap gap-1.5">
-                          {curator.disciplines.map((d) => (
-                            <Badge key={d} variant="muted">
-                              {d}
-                            </Badge>
-                          ))}
-                        </div>
-                        <p className="text-sm text-[#525252] leading-relaxed">{curator.bio}</p>
-                      </div>
-                    </div>
-                  </article>
-                ))}
-              </div>
-            </section>
-
-            {/* Artist Submission Portal Banner */}
-            <div className="border border-[#111111] bg-white p-8 sm:p-12 flex flex-col gap-6 md:flex-row md:items-center md:justify-between">
-              <div className="space-y-2 max-w-xl">
-                <h2 className="font-serif text-3xl text-[#111111]">Open Artist Submissions</h2>
-                <p className="text-sm text-[#525252] leading-relaxed">
-                  Emerging and established visual artists in South Africa can submit works digitally
-                  or schedule a physical drop-off at 101 Plein Street, Cape Town for catalogue
-                  consideration and seasonal group exhibitions.
-                </p>
-              </div>
-              <Button size="lg" onClick={() => setSubmissionOpen(true)} className="shrink-0">
-                Open Submission Portal
-              </Button>
+        {/* Submit Your Work Banner */}
+        <Reveal>
+          <div className="border border-[#111111] bg-white p-8 sm:p-12 flex flex-col gap-6 md:flex-row md:items-center md:justify-between">
+            <div className="space-y-2 max-w-xl">
+              <h2 className="font-serif text-3xl text-[#111111]">Open Artist Submissions</h2>
+              <p className="text-sm text-[#525252] leading-relaxed">
+                Emerging and established visual artists in South Africa can submit works digitally
+                or schedule a physical drop-off at 101 Plein Street, Cape Town for catalogue
+                consideration and seasonal group exhibitions.
+              </p>
             </div>
-          </>
-        )}
-      </div>
+            <Button size="lg" onClick={() => setSubmissionOpen(true)} className="shrink-0">
+              Open Submission Portal
+            </Button>
+          </div>
+        </Reveal>
+      </section>
 
       <ArtistSubmissionModal open={submissionOpen} onOpenChange={setSubmissionOpen} />
     </div>
