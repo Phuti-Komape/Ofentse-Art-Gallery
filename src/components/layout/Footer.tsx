@@ -1,5 +1,5 @@
 import { Link, useLocation } from 'react-router-dom';
-import { Facebook, Instagram, LayoutDashboard, Lock, Youtube } from 'lucide-react';
+import { Facebook, Instagram, LayoutDashboard, Lock } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
 import { StudioChannelSignup } from './StudioChannelSignup';
 
@@ -112,16 +112,6 @@ export function Footer() {
               className="inline-flex h-10 w-10 items-center justify-center border border-[#E5E5E5] bg-[#FAFAFA] text-[#111111] transition-all duration-300 hover:border-[#111111] hover:bg-[#111111] hover:text-white hover:-translate-y-0.5"
             >
               <Instagram className="h-4 w-4" />
-            </a>
-            <a
-              href="https://www.youtube.com/@ofentseshabelastudio"
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label="YouTube (@ofentseshabelastudio)"
-              title="YouTube (@ofentseshabelastudio)"
-              className="inline-flex h-10 w-10 items-center justify-center border border-[#E5E5E5] bg-[#FAFAFA] text-[#111111] transition-all duration-300 hover:border-[#111111] hover:bg-[#111111] hover:text-white hover:-translate-y-0.5"
-            >
-              <Youtube className="h-4 w-4" />
             </a>
             <a
               href="https://www.tiktok.com/@ofentseseshabela_studio"
