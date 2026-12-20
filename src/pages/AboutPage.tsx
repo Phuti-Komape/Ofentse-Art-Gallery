@@ -41,15 +41,15 @@ export function AboutPage() {
             <div className="grid gap-10 lg:grid-cols-12 lg:items-start">
               <div className="lg:col-span-5">
                 <figure className="border border-[#E5E5E5] bg-[#FAFAFA] p-3">
-                  <div className="aspect-[4/4] w-full overflow-hidden bg-[#F4F4F4]">
+                  <div className="aspect-[4/5] w-full overflow-hidden bg-[#F4F4F4]">
                     <img
-                      src="/assets/artworks/silhouettes-in-smoke.jpg"
-                      alt="Smoke drawing study by Ofentse Seshabela"
-                      className="h-full w-full object-cover"
+                      src="/assets/artists/ofentse-seshabela-portrait.jpg"
+                      alt="Ofentse Seshabela — Founder and Director"
+                      className="h-full w-full object-cover object-top"
                     />
                   </div>
                   <figcaption className="mt-3 text-xs text-[#737373]">
-                    Ofentse Seshabela — Smoke drawing &amp; mixed media
+                    Ofentse Seshabela — Visual Artist &amp; Art Educator
                   </figcaption>
                 </figure>
               </div>
@@ -67,7 +67,8 @@ export function AboutPage() {
                 <div className="space-y-4 text-[15px] leading-[1.85] text-[#404040] editorial-measure">
                   <p>
                     Ofentse Seshabela Studio and Projects is led by its founder and director,
-                    Ofentse Seshabela—a practising visual artist and curator based in Cape Town.
+                    Ofentse Seshabela—a practising visual artist and art educator based in Cape
+                    Town.
                   </p>
                   <p>
                     As an artist, Ofentse Seshabela was previously represented by Eclectica

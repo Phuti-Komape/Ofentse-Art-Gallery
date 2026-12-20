@@ -1,5 +1,5 @@
 import { Link, useLocation } from 'react-router-dom';
-import { LayoutDashboard, Lock, Youtube } from 'lucide-react';
+import { Facebook, Instagram, LayoutDashboard, Lock, Youtube } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
 import { StudioChannelSignup } from './StudioChannelSignup';
 
@@ -86,7 +86,7 @@ export function Footer() {
           </div>
         </div>
 
-        {/* Bottom Copyright & Official Social Media Icon Buttons */}
+        {/* Bottom Copyright & All 5 Official Social Media Icon Buttons */}
         <div className="flex flex-col items-center gap-4 border-t border-[#E5E5E5] pt-8 text-center">
           <div className="text-xs text-[#737373]">
             © {new Date().getFullYear()} Ofentse Seshabela Studio and Projects. All rights reserved.
@@ -94,14 +94,24 @@ export function Footer() {
 
           <div className="flex items-center justify-center gap-3" aria-label="Studio social media">
             <a
-              href="https://www.tiktok.com/@ofentseseshabela_studio"
+              href="https://www.facebook.com/ofentseseshabelastudio"
               target="_blank"
               rel="noopener noreferrer"
-              aria-label="TikTok (@ofentseseshabela_studio)"
-              title="TikTok (@ofentseseshabela_studio)"
+              aria-label="Facebook (Ofentse Seshabela Studio)"
+              title="Facebook (Ofentse Seshabela Studio)"
               className="inline-flex h-10 w-10 items-center justify-center border border-[#E5E5E5] bg-[#FAFAFA] text-[#111111] transition-all duration-300 hover:border-[#111111] hover:bg-[#111111] hover:text-white hover:-translate-y-0.5"
             >
-              <TikTokIcon className="h-4 w-4" />
+              <Facebook className="h-4 w-4" />
+            </a>
+            <a
+              href="https://www.instagram.com/ofentseshabela_studio"
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="Instagram (@ofentseshabela_studio)"
+              title="Instagram (@ofentseshabela_studio)"
+              className="inline-flex h-10 w-10 items-center justify-center border border-[#E5E5E5] bg-[#FAFAFA] text-[#111111] transition-all duration-300 hover:border-[#111111] hover:bg-[#111111] hover:text-white hover:-translate-y-0.5"
+            >
+              <Instagram className="h-4 w-4" />
             </a>
             <a
               href="https://www.youtube.com/@ofentseshabelastudio"
@@ -112,6 +122,16 @@ export function Footer() {
               className="inline-flex h-10 w-10 items-center justify-center border border-[#E5E5E5] bg-[#FAFAFA] text-[#111111] transition-all duration-300 hover:border-[#111111] hover:bg-[#111111] hover:text-white hover:-translate-y-0.5"
             >
               <Youtube className="h-4 w-4" />
+            </a>
+            <a
+              href="https://www.tiktok.com/@ofentseseshabela_studio"
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="TikTok (@ofentseseshabela_studio)"
+              title="TikTok (@ofentseseshabela_studio)"
+              className="inline-flex h-10 w-10 items-center justify-center border border-[#E5E5E5] bg-[#FAFAFA] text-[#111111] transition-all duration-300 hover:border-[#111111] hover:bg-[#111111] hover:text-white hover:-translate-y-0.5"
+            >
+              <TikTokIcon className="h-4 w-4" />
             </a>
             <a
               href="https://x.com/_osstudio"

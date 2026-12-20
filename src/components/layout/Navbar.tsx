@@ -2,6 +2,8 @@ import { useEffect, useState } from 'react';
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
 import {
   ArrowUpRight,
+  Facebook,
+  Instagram,
   LayoutDashboard,
   LogOut,
   Menu,
@@ -252,7 +254,34 @@ export function Navbar() {
                   </div>
                 )}
 
-                <div className="flex items-center gap-3 pt-2">
+                <div className="flex flex-wrap items-center gap-3 pt-2">
+                  <a
+                    href="https://www.facebook.com/ofentseseshabelastudio"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label="Facebook (Ofentse Seshabela Studio)"
+                    className="inline-flex h-10 w-10 items-center justify-center border border-white/25 text-white transition-colors hover:bg-white hover:text-[#111111]"
+                  >
+                    <Facebook className="h-4 w-4" />
+                  </a>
+                  <a
+                    href="https://www.instagram.com/ofentseshabela_studio"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label="Instagram (@ofentseshabela_studio)"
+                    className="inline-flex h-10 w-10 items-center justify-center border border-white/25 text-white transition-colors hover:bg-white hover:text-[#111111]"
+                  >
+                    <Instagram className="h-4 w-4" />
+                  </a>
+                  <a
+                    href="https://www.youtube.com/@ofentseshabelastudio"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label="YouTube (@ofentseshabelastudio)"
+                    className="inline-flex h-10 w-10 items-center justify-center border border-white/25 text-white transition-colors hover:bg-white hover:text-[#111111]"
+                  >
+                    <Youtube className="h-4 w-4" />
+                  </a>
                   <a
                     href="https://www.tiktok.com/@ofentseseshabela_studio"
                     target="_blank"
@@ -263,15 +292,6 @@ export function Navbar() {
                     <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" className="h-4 w-4">
                       <path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-5.2 1.74 2.89 2.89 0 0 1 2.31-4.64 2.93 2.93 0 0 1 .88.13V9.4a6.84 6.84 0 0 0-1-.05A6.33 6.33 0 0 0 5 20.1a6.34 6.34 0 0 0 10.86-4.43v-7a8.16 8.16 0 0 0 4.77 1.52v-3.4a4.85 4.85 0 0 1-1-.1Z" />
                     </svg>
-                  </a>
-                  <a
-                    href="https://www.youtube.com/@ofentseshabelastudio"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    aria-label="YouTube (@ofentseshabelastudio)"
-                    className="inline-flex h-10 w-10 items-center justify-center border border-white/25 text-white transition-colors hover:bg-white hover:text-[#111111]"
-                  >
-                    <Youtube className="h-4 w-4" />
                   </a>
                   <a
                     href="https://x.com/_osstudio"

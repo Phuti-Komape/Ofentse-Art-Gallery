@@ -29,7 +29,7 @@ export function ProjectsPage() {
               <span className="pointer-events-none absolute inset-x-0 top-0 z-10 h-[2px] origin-left scale-x-0 bg-[#111111] transition-transform duration-500 ease-out group-hover:scale-x-100" />
               <div className="lg:col-span-6 aspect-[16/11] lg:aspect-auto w-full overflow-hidden bg-[#F4F4F4] border-b lg:border-b-0 lg:border-r border-[#E5E5E5]">
                 <img
-                  src="/assets/archive/playshop-2-session.jpg"
+                  src="/assets/archive/playshop-2-cover.jpg"
                   alt="UMPHAKATHI 2023 Artist Development Programme"
                   className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.03]"
                 />
