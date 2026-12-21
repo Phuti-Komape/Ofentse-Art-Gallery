@@ -18,6 +18,7 @@ export interface HeroShowcasePlate {
   imageUrl: string;
   linkTo: string;
   contextLabel: string;
+  objectPosition?: string;
 }
 
 export const HERO_SHOWCASE_PLATES: HeroShowcasePlate[] = [
@@ -31,39 +32,43 @@ export const HERO_SHOWCASE_PLATES: HeroShowcasePlate[] = [
     imageUrl: '/assets/archive/umphakathi-exhibition-07.jpg',
     linkTo: '/exhibitions/umphakathi-group-exhibition',
     contextLabel: 'Featured Exhibition',
+    objectPosition: 'object-center',
   },
   {
     id: '01950000-0000-4000-8000-000000000002',
-    title: 'Asina Mali Supermarket',
-    artist: 'Ofentse Seshabela',
-    medium: 'Smoke drawing, charcoal and acrylic on paper',
-    description:
-      'Three figures framed by the threshold of a neighbourhood spaza shop, rendered through candle soot and architectural mixed media.',
-    imageUrl: '/assets/artworks/asina-mali-supermarket.jpg',
-    linkTo: '/artists/ofentse-seshabela',
-    contextLabel: 'Studio Archive',
-  },
-  {
-    id: '01950000-0000-4000-8000-000000000003',
     title: 'UMPHAKATHI 2023 Playshops',
     artist: 'Peter Clarke Art Centre · Cape Town',
-    medium: 'Artist Development Programme',
+    medium: 'Playshop 2: Smoke Drawing with Ofentse Seshabela',
     description:
-      'Seven interdisciplinary Saturday workshops spanning cyanotype printing, smoke drawing, performance, music production, 35mm film, graffiti, and darkroom printing.',
+      'Hands-on candle flame and carbon-soot drawing studies led by Ofentse Seshabela as part of the seven-module UMPHAKATHI Artist Development Programme.',
     imageUrl: '/assets/archive/playshop-2-cover.jpg',
     linkTo: '/projects/umphakathi-2023',
     contextLabel: 'UMPHAKATHI Programme',
+    objectPosition: 'object-center',
+  },
+  {
+    id: '01950000-0000-4000-8000-000000000003',
+    title: 'UMPHAKATHI at 16 on Lerotholi',
+    artist: '16 Lerotholi Ave · Langa, Cape Town',
+    medium: 'Group Exhibition Exterior & Sculpture',
+    description:
+      'Hosted in Langa, the oldest township in Cape Town, opening contemporary visual art onto the street and inviting community dialogue.',
+    imageUrl: '/assets/archive/umphakathi-exhibition-12.jpg',
+    linkTo: '/exhibitions/umphakathi-group-exhibition',
+    contextLabel: 'Exhibition Archive',
+    objectPosition: 'object-[50%_35%]',
   },
   {
     id: '01950000-0000-4000-8000-000000000004',
-    title: 'Service Delivery',
-    artist: 'Ofentse Seshabela',
-    medium: 'Mixed media collage, smoke drawing and acrylic on canvas',
+    title: 'Playshops',
+    artist: 'UMPHAKATHI 2023 · Peter Clarke Art Centre',
+    medium: 'Artist Development Programme',
     description:
-      'Layered newsprint fragments, bold red typography, and informal settlement architecture converging in an incisive contemporary portrait.',
-    imageUrl: '/assets/artworks/service-delivery.jpg',
-    linkTo: '/artists/ofentse-seshabela',
-    contextLabel: 'Ofentse Seshabela Studio and Projects',
+      'Seven interdisciplinary Saturday workshops spanning cyanotype printing, smoke drawing, performance art, music production, 35mm film photography, graffiti art, and darkroom development.',
+    imageUrl: '/assets/hero/hero-graffiti-mural.jpg',
+    linkTo: '/projects/umphakathi-2023',
+    contextLabel: 'UMPHAKATHI 2023',
+    objectPosition: 'object-[50%_25%]',
   },
 ];
 
@@ -509,61 +514,8 @@ export const SEED_ARTISTS: Artist[] = [
   },
 ];
 
-// Original Artworks left empty for Ofentse to upload new works via /admin; Studio Merchandise kept live
-export const SEED_CATALOGUE: CatalogueItem[] = [
-  {
-    id: '55555555-5555-4555-8555-555555555508',
-    title: 'UMPHAKATHI Edition Heavyweight Tee',
-    category: 'merchandise',
-    artist_name: 'Ofentse Seshabela Studio and Projects',
-    price_zar: 650,
-    medium:
-      '100% heavyweight 260gsm combed cotton, front wordmark & back metallic-gold artwork print',
-    dimensions: 'Unisex Relaxed Fit · S / M / L / XL',
-    year: '2025',
-    edition: 'Limited Studio Edition',
-    description:
-      'Black heavyweight crewneck tee featuring minimal tracked UMPHAKATHI typography across the chest and a monochrome linework figure holding gold bullion bars printed across the back. Proceeds support the UMPHAKATHI Artist Development Programme in Cape Town.',
-    image_url: '/assets/merchandise/umphakathi-black-tee.jpg',
-    status: 'available',
-    featured: true,
-    created_at: '2025-02-12T10:00:00Z',
-  },
-  {
-    id: '55555555-5555-4555-8555-555555555509',
-    title: 'Studio Heavyweight Gallery Tote',
-    category: 'merchandise',
-    artist_name: 'Ofentse Seshabela Studio and Projects',
-    price_zar: 450,
-    medium: '100% unbleached 380gsm cotton canvas, screen-printed wordmark',
-    dimensions: '42 × 38 × 10 cm',
-    year: '2025',
-    edition: 'Studio Edition',
-    description:
-      'Minimalist heavyweight exhibition tote printed in Cape Town with the monochrome Ofentse Seshabela Studio and Projects wordmark. Proceeds support UMPHAKATHI Playshop supplies.',
-    image_url: '/assets/brand/logo-black.png',
-    status: 'available',
-    featured: false,
-    created_at: '2025-01-03T10:00:00Z',
-  },
-  {
-    id: '55555555-5555-4555-8555-555555555510',
-    title: 'UMPHAKATHI 2023 Archive Catalogue',
-    category: 'product',
-    artist_name: 'Ofentse Seshabela Studio and Projects',
-    price_zar: 650,
-    medium: 'Softcover archival monograph, 96 pages on Munken Lynx 130gsm',
-    dimensions: '24 × 17 cm',
-    year: '2024',
-    edition: 'First Printing · Edition of 250',
-    description:
-      'Printed publication documenting all seven UMPHAKATHI Playshops at Peter Clarke Art Centre and the UMPHAKATHI Group Exhibition at 16 on Lerotholi, featuring Nqaba Shakes Mbolekwana’s curatorial text.',
-    image_url: '/assets/archive/umphakathi-poster.jpg',
-    status: 'available',
-    featured: false,
-    created_at: '2025-01-02T10:00:00Z',
-  },
-];
+// Storefront cleared of placeholder/demo items; ready for live uploads via /admin
+export const SEED_CATALOGUE: CatalogueItem[] = [];
 
 export const SEED_NEWS_POSTS: NewsPost[] = [
   {

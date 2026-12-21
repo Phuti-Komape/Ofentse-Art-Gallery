@@ -8,7 +8,6 @@ import {
   LogOut,
   Menu,
   X,
-  Youtube,
 } from 'lucide-react';
 import { toast } from 'sonner';
 import { useAuth } from '@/context/AuthContext';
@@ -265,22 +264,13 @@ export function Navbar() {
                     <Facebook className="h-4 w-4" />
                   </a>
                   <a
-                    href="https://www.instagram.com/ofentseshabela_studio"
+                    href="https://www.instagram.com/ofentseseshabela_studio/"
                     target="_blank"
                     rel="noopener noreferrer"
-                    aria-label="Instagram (@ofentseshabela_studio)"
+                    aria-label="Instagram (@ofentseseshabela_studio)"
                     className="inline-flex h-10 w-10 items-center justify-center border border-white/25 text-white transition-colors hover:bg-white hover:text-[#111111]"
                   >
                     <Instagram className="h-4 w-4" />
-                  </a>
-                  <a
-                    href="https://www.youtube.com/@ofentseshabelastudio"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    aria-label="YouTube (@ofentseshabelastudio)"
-                    className="inline-flex h-10 w-10 items-center justify-center border border-white/25 text-white transition-colors hover:bg-white hover:text-[#111111]"
-                  >
-                    <Youtube className="h-4 w-4" />
                   </a>
                   <a
                     href="https://www.tiktok.com/@ofentseseshabela_studio"

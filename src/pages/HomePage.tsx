@@ -99,7 +99,11 @@ export function HomePage() {
                   src={plate.imageUrl}
                   alt={`${plate.title} — ${plate.artist}`}
                   draggable={false}
-                  className={cn('h-full w-full object-cover', isCurrent && 'animate-ken-burns')}
+                  className={cn(
+                    'h-full w-full object-cover',
+                    plate.objectPosition || 'object-center',
+                    isCurrent && 'animate-ken-burns'
+                  )}
                 />
               </Link>
               <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/85 via-black/35 to-black/15" />
