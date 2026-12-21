@@ -32,9 +32,9 @@ export function ChannelAdminTab({ subscribers }: Props) {
     if (!q) return subscribers;
     return subscribers.filter(
       (s) =>
-        s.email.toLowerCase().includes(q) ||
-        s.full_name.toLowerCase().includes(q) ||
-        s.source.toLowerCase().includes(q)
+        (s.email || '').toLowerCase().includes(q) ||
+        (s.full_name || '').toLowerCase().includes(q) ||
+        (s.source || '').toLowerCase().includes(q)
     );
   }, [subscribers, search]);
 

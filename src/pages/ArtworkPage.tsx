@@ -27,7 +27,9 @@ export function ArtworkPage() {
     setLoading(true);
     try {
       const data = await fetchCatalogueItems();
-      setItems(data);
+      setItems(Array.isArray(data) ? data : []);
+    } catch {
+      setItems([]);
     } finally {
       setLoading(false);
     }

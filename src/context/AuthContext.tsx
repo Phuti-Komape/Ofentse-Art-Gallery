@@ -19,21 +19,35 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
+    let mounted = true;
+
     if (supabase) {
-      supabase.auth.getSession().then(({ data }) => {
-        const u: User | null = data.session?.user ?? null;
-        setUser(u ? { id: u.id, email: u.email ?? '' } : null);
-        setLoading(false);
-      });
+      supabase.auth
+        .getSession()
+        .then(({ data }) => {
+          if (!mounted) return;
+          const u: User | null = data.session?.user ?? null;
+          setUser(u ? { id: u.id, email: u.email ?? '' } : null);
+          setLoading(false);
+        })
+        .catch(() => {
+          if (!mounted) return;
+          setUser(null);
+          setLoading(false);
+        });
 
       const {
         data: { subscription },
       } = supabase.auth.onAuthStateChange((_event, session) => {
+        if (!mounted) return;
         const u = session?.user ?? null;
         setUser(u ? { id: u.id, email: u.email ?? '' } : null);
       });
 
-      return () => subscription.unsubscribe();
+      return () => {
+        mounted = false;
+        subscription.unsubscribe();
+      };
     }
 
     // Local preview session when Supabase env vars are not yet populated
@@ -44,6 +58,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       // ignore
     }
     setLoading(false);
+    return () => {
+      mounted = false;
+    };
   }, []);
 
   async function signIn(email: string, password: string): Promise<{ error: string | null }> {

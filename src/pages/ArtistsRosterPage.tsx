@@ -28,11 +28,15 @@ export function ArtistsRosterPage() {
           .filter((a) => (a.section ?? 'artist') === 'artist')
           .map((a) => ({
             ...a,
-            name: a.name.replace(/umphakathi/gi, 'UMPHAKATHI'),
+            name: (a.name || '').replace(/umphakathi/gi, 'UMPHAKATHI'),
             role: (a.role || '').replace(/umphakathi/gi, 'UMPHAKATHI'),
             bio: (a.bio || '').replace(/umphakathi/gi, 'UMPHAKATHI'),
+            disciplines: Array.isArray(a.disciplines) ? a.disciplines : [],
           }));
         setArtists(filtered);
+      })
+      .catch(() => {
+        if (active) setArtists([]);
       })
       .finally(() => {
         if (active) setLoading(false);

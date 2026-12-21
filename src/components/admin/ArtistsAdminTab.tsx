@@ -223,6 +223,12 @@ export function ArtistsAdminTab({ artists, onRefresh }: Props) {
         </form>
       )}
 
+      {artists.length === 0 ? (
+        <div className="border border-[#E5E5E5] bg-white p-8 text-center text-sm text-[#737373]">
+          No custom profiles added in Supabase yet. Click <strong>Add Profile</strong> above to add
+          an Artist, Curator, or Facilitator.
+        </div>
+      ) : (
       <div className="divide-y divide-[#E5E5E5] border border-[#E5E5E5] bg-white">
         {artists.map((artist) => (
           <div
@@ -273,9 +279,13 @@ export function ArtistsAdminTab({ artists, onRefresh }: Props) {
                 variant="subtle"
                 onClick={async () => {
                   if (!window.confirm(`Remove "${artist.name}" from directory?`)) return;
-                  await deleteArtist(artist.id);
-                  toast.success('Profile removed.');
-                  await onRefresh();
+                  try {
+                    await deleteArtist(artist.id);
+                    toast.success('Profile removed.');
+                    await onRefresh();
+                  } catch (err) {
+                    toast.error((err as Error).message || 'Could not delete profile.');
+                  }
                 }}
                 className="text-[#991B1B]"
                 aria-label="Delete profile"
@@ -286,6 +296,7 @@ export function ArtistsAdminTab({ artists, onRefresh }: Props) {
           </div>
         ))}
       </div>
+      )}
     </div>
   );
 }

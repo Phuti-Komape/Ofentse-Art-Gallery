@@ -29,7 +29,7 @@ export function ExhibitionsProjectsAdminTab({ exhibitions, projects, onRefresh }
   const [exhStatus, setExhStatus] = useState<ExhibitionStatus>('upcoming');
   const [exhDate, setExhDate] = useState('');
   const [exhVenue, setExhVenue] = useState('101 Plein Street, Cape Town');
-  const [exhCurator, setExhCurator] = useState('Ofentse Seshabela');
+  const [exhCurator, setExhCurator] = useState('');
   const [exhOverview, setExhOverview] = useState('');
   const [exhYoutube, setExhYoutube] = useState('');
   const [exhBannerFile, setExhBannerFile] = useState<File | null>(null);
@@ -104,7 +104,7 @@ export function ExhibitionsProjectsAdminTab({ exhibitions, projects, onRefresh }
     e.preventDefault();
     setSavingProj(true);
     try {
-      let coverUrl = '/assets/archive/playshop-2-session.jpg';
+      let coverUrl = '/assets/archive/playshop-2-cover.jpg';
       if (projCoverFile) {
         coverUrl = await uploadStorageFile('studio-media', projCoverFile, 'projects');
       }
@@ -286,6 +286,12 @@ export function ExhibitionsProjectsAdminTab({ exhibitions, projects, onRefresh }
           </form>
         )}
 
+        {exhibitions.length === 0 ? (
+          <div className="border border-[#E5E5E5] bg-white p-8 text-center text-sm text-[#737373]">
+            No custom exhibitions added in Supabase yet. Click <strong>New Exhibition</strong> above
+            to publish one.
+          </div>
+        ) : (
         <div className="divide-y divide-[#E5E5E5] border border-[#E5E5E5] bg-white">
           {exhibitions.map((exh) => (
             <div
@@ -329,9 +335,13 @@ export function ExhibitionsProjectsAdminTab({ exhibitions, projects, onRefresh }
                   variant="subtle"
                   onClick={async () => {
                     if (!window.confirm(`Delete exhibition "${exh.title}"?`)) return;
-                    await deleteExhibition(exh.id);
-                    toast.success('Exhibition removed.');
-                    await onRefresh();
+                    try {
+                      await deleteExhibition(exh.id);
+                      toast.success('Exhibition removed.');
+                      await onRefresh();
+                    } catch (err) {
+                      toast.error((err as Error).message || 'Could not delete exhibition.');
+                    }
                   }}
                   className="text-[#991B1B]"
                   aria-label="Delete exhibition"
@@ -342,6 +352,7 @@ export function ExhibitionsProjectsAdminTab({ exhibitions, projects, onRefresh }
             </div>
           ))}
         </div>
+        )}
       </div>
 
       {/* PROJECTS & PLAYSHOPS MANAGER */}
@@ -455,6 +466,12 @@ export function ExhibitionsProjectsAdminTab({ exhibitions, projects, onRefresh }
           </form>
         )}
 
+        {projects.length === 0 ? (
+          <div className="border border-[#E5E5E5] bg-white p-8 text-center text-sm text-[#737373]">
+            No custom projects added in Supabase yet. Click <strong>Add Playshop / Project</strong>{' '}
+            above to publish one.
+          </div>
+        ) : (
         <div className="divide-y divide-[#E5E5E5] border border-[#E5E5E5] bg-white">
           {projects.map((proj) => (
             <div
@@ -479,9 +496,13 @@ export function ExhibitionsProjectsAdminTab({ exhibitions, projects, onRefresh }
                 variant="subtle"
                 onClick={async () => {
                   if (!window.confirm(`Delete "${proj.title}"?`)) return;
-                  await deleteProject(proj.id);
-                  toast.success('Project removed.');
-                  await onRefresh();
+                  try {
+                    await deleteProject(proj.id);
+                    toast.success('Project removed.');
+                    await onRefresh();
+                  } catch (err) {
+                    toast.error((err as Error).message || 'Could not delete project.');
+                  }
                 }}
                 className="text-[#991B1B]"
                 aria-label="Delete project"
@@ -491,6 +512,7 @@ export function ExhibitionsProjectsAdminTab({ exhibitions, projects, onRefresh }
             </div>
           ))}
         </div>
+        )}
       </div>
     </div>
   );

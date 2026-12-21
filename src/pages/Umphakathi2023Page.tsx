@@ -41,9 +41,17 @@ function getCoverPositionClass(sequenceNumber: number): string {
   }
 }
 
+const SUPERSEDED_DUPLICATE_URLS = new Set([
+  '/assets/archive/playshop-3-session.jpg',
+  '/assets/archive/playshop-6-mural.jpg',
+  '/assets/archive/playshop-5-facilitator.jpg',
+]);
+
 function orderGalleryNewestFirst(proj: StudioProject): string[] {
   const newestCover = NEWEST_COVER_BY_MODULE[proj.sequence_number] || proj.cover_url;
-  const raw = [newestCover, proj.cover_url, ...(proj.gallery_urls || [])].filter(Boolean);
+  const raw = [newestCover, proj.cover_url, ...(proj.gallery_urls || [])].filter(
+    (url) => Boolean(url) && !SUPERSEDED_DUPLICATE_URLS.has(url)
+  );
   return Array.from(new Set(raw));
 }
 
@@ -63,19 +71,22 @@ export function Umphakathi2023Page() {
         const normalized = data
           .map((p) => {
             const orderedGallery = orderGalleryNewestFirst(p);
-            const newestCover = orderedGallery[0] || p.cover_url;
+            const newestCover = orderedGallery[0] || p.cover_url || '';
             return {
               ...p,
               cover_url: newestCover,
               gallery_urls: orderedGallery,
               programme: (p.programme || '').replace(/umphakathi/gi, 'UMPHAKATHI'),
-              title: p.title.replace(/umphakathi/gi, 'UMPHAKATHI'),
+              title: (p.title || '').replace(/umphakathi/gi, 'UMPHAKATHI'),
               summary: (p.summary || '').replace(/umphakathi/gi, 'UMPHAKATHI'),
               facilitator_notes: (p.facilitator_notes || '').replace(/umphakathi/gi, 'UMPHAKATHI'),
             };
           })
-          .sort((a, b) => a.sequence_number - b.sequence_number);
+          .sort((a, b) => (a.sequence_number ?? 99) - (b.sequence_number ?? 99));
         setProjects(normalized);
+      })
+      .catch(() => {
+        if (active) setProjects([]);
       })
       .finally(() => {
         if (active) setLoading(false);

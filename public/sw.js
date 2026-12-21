@@ -1,4 +1,4 @@
-const CACHE_NAME = 'ossp-gallery-v1';
+const CACHE_NAME = 'ossp-gallery-v2';
 const APP_SHELL = ['/', '/about', '/exhibitions', '/projects', '/projects/umphakathi-2023', '/artists', '/artists/roster', '/artists/curators', '/artists/facilitators', '/shop', '/artwork', '/news', '/manifest.json'];
 
 self.addEventListener('install', (event) => {
@@ -21,13 +21,21 @@ self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
   const url = new URL(event.request.url);
   if (url.origin !== self.location.origin) return;
+  if (
+    url.pathname.startsWith('/@vite') ||
+    url.pathname.startsWith('/@react-refresh') ||
+    url.pathname.startsWith('/src/') ||
+    url.pathname.startsWith('/node_modules/')
+  ) {
+    return;
+  }
 
   event.respondWith(
     fetch(event.request)
       .then((response) => {
         if (response && response.status === 200 && response.type === 'basic') {
           const clone = response.clone();
-          caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone));
+          caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone)).catch(() => {});
         }
         return response;
       })

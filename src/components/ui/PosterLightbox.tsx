@@ -76,7 +76,7 @@ export function PosterLightbox({
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
-          className="fixed inset-0 z-50 flex flex-col bg-[#111111]/92 text-white backdrop-blur-md"
+          className="fixed inset-0 z-50 flex flex-col bg-[#111111]/95 text-white backdrop-blur-md"
         >
           {/* Top Bar */}
           <div className="flex items-center justify-between gap-4 border-b border-white/15 px-5 py-4 sm:px-8">

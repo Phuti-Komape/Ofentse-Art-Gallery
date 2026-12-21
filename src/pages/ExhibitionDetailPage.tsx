@@ -32,10 +32,18 @@ export function ExhibitionDetailPage() {
         }
         setExhibition({
           ...found,
-          title: found.title.replace(/umphakathi/gi, 'UMPHAKATHI'),
+          title: (found.title || '').replace(/umphakathi/gi, 'UMPHAKATHI'),
           subtitle: (found.subtitle || '').replace(/umphakathi/gi, 'UMPHAKATHI'),
           overview: (found.overview || '').replace(/umphakathi/gi, 'UMPHAKATHI'),
+          gallery_urls: Array.isArray(found.gallery_urls) ? found.gallery_urls : [],
+          participating_artists: Array.isArray(found.participating_artists)
+            ? found.participating_artists
+            : [],
+          archive_links: Array.isArray(found.archive_links) ? found.archive_links : [],
         });
+      })
+      .catch(() => {
+        if (active) setExhibition(null);
       })
       .finally(() => {
         if (active) setLoading(false);

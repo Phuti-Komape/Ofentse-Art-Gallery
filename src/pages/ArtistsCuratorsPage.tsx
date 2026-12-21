@@ -24,11 +24,15 @@ export function ArtistsCuratorsPage() {
           })
           .map((a) => ({
             ...a,
-            name: a.name.replace(/umphakathi/gi, 'UMPHAKATHI'),
+            name: (a.name || '').replace(/umphakathi/gi, 'UMPHAKATHI'),
             role: (a.role || '').replace(/umphakathi/gi, 'UMPHAKATHI'),
             bio: (a.bio || '').replace(/umphakathi/gi, 'UMPHAKATHI'),
+            disciplines: Array.isArray(a.disciplines) ? a.disciplines : [],
           }));
         setCurators(filtered);
+      })
+      .catch(() => {
+        if (active) setCurators([]);
       })
       .finally(() => {
         if (active) setLoading(false);

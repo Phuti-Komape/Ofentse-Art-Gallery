@@ -34,16 +34,24 @@ export function ExhibitionsPage() {
           .filter(
             (e) =>
               !REMOVED_SLUGS.has((e.slug || '').toLowerCase()) &&
-              !e.title.toLowerCase().includes('genesis') &&
-              !e.title.toLowerCase().includes('second cycle')
+              !(e.title || '').toLowerCase().includes('genesis') &&
+              !(e.title || '').toLowerCase().includes('second cycle')
           )
           .map((e) => ({
             ...e,
-            title: e.title.replace(/umphakathi/gi, 'UMPHAKATHI'),
+            title: (e.title || '').replace(/umphakathi/gi, 'UMPHAKATHI'),
             subtitle: (e.subtitle || '').replace(/umphakathi/gi, 'UMPHAKATHI'),
             overview: (e.overview || '').replace(/umphakathi/gi, 'UMPHAKATHI'),
+            gallery_urls: Array.isArray(e.gallery_urls) ? e.gallery_urls : [],
+            participating_artists: Array.isArray(e.participating_artists)
+              ? e.participating_artists
+              : [],
+            archive_links: Array.isArray(e.archive_links) ? e.archive_links : [],
           }));
         setExhibitions(cleaned);
+      })
+      .catch(() => {
+        if (active) setExhibitions([]);
       })
       .finally(() => {
         if (active) setLoading(false);

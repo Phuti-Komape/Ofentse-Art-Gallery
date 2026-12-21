@@ -38,20 +38,21 @@ export function ArtistDetailPage() {
         }
         const normalized: Artist = {
           ...found,
-          name: found.name.replace(/umphakathi/gi, 'UMPHAKATHI'),
+          name: (found.name || '').replace(/umphakathi/gi, 'UMPHAKATHI'),
           role: (found.role || '').replace(/umphakathi/gi, 'UMPHAKATHI'),
           bio: (found.bio || '').replace(/umphakathi/gi, 'UMPHAKATHI'),
+          disciplines: Array.isArray(found.disciplines) ? found.disciplines : [],
         };
         setArtist(normalized);
 
         // Combine curated artist works, works_urls, and live catalogue works by this artist
         const combined: ArtistWork[] = [];
-        if (found.works && found.works.length > 0) {
+        if (Array.isArray(found.works) && found.works.length > 0) {
           combined.push(...found.works);
         }
-        if (found.works_urls && found.works_urls.length > 0) {
+        if (Array.isArray(found.works_urls) && found.works_urls.length > 0) {
           found.works_urls.forEach((url, i) => {
-            if (!combined.some((w) => w.image_url === url)) {
+            if (url && !combined.some((w) => w.image_url === url)) {
               combined.push({
                 title: `${normalized.name} — Work ${i + 1}`,
                 medium: normalized.disciplines.join(', '),
@@ -61,9 +62,11 @@ export function ArtistDetailPage() {
           });
         }
         catalogue
-          .filter((item) => item.artist_name.toLowerCase() === normalized.name.toLowerCase())
+          .filter(
+            (item) => (item.artist_name || '').toLowerCase() === normalized.name.toLowerCase()
+          )
           .forEach((item) => {
-            if (!combined.some((w) => w.image_url === item.image_url)) {
+            if (item.image_url && !combined.some((w) => w.image_url === item.image_url)) {
               combined.push({
                 title: item.title,
                 medium: [item.medium, item.dimensions].filter(Boolean).join(' · '),
@@ -74,6 +77,12 @@ export function ArtistDetailPage() {
           });
 
         setWorks(combined);
+      })
+      .catch(() => {
+        if (active) {
+          setArtist(null);
+          setWorks([]);
+        }
       })
       .finally(() => {
         if (active) setLoading(false);

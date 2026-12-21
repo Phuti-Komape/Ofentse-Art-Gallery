@@ -193,7 +193,6 @@ export const SEED_PROJECTS: StudioProject[] = [
     cover_url: '/assets/archive/playshop-3-cover.jpg',
     gallery_urls: [
       '/assets/archive/playshop-3-cover.jpg',
-      '/assets/archive/playshop-3-session.jpg',
       '/assets/archive/playshop-3-group.jpg',
       '/assets/archive/playshop-3-poster.jpg',
     ],
@@ -266,9 +265,9 @@ export const SEED_PROJECTS: StudioProject[] = [
     cover_url: '/assets/archive/playshop-6-cover.jpg',
     gallery_urls: [
       '/assets/archive/playshop-6-cover.jpg',
-      '/assets/archive/playshop-6-mural.jpg',
       '/assets/archive/playshop-6-banner.jpg',
       '/assets/archive/playshop-6-session.jpg',
+      '/assets/archive/playshop-6-group.jpg',
       '/assets/archive/playshop-6-poster.jpg',
     ],
     archive_url: 'https://www.instagram.com/p/CouHjSWAc8T/',

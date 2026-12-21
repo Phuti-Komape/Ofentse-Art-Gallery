@@ -38,11 +38,14 @@ export function NewsPage() {
         if (!active) return;
         const normalized = data.map((p) => ({
           ...p,
-          title: p.title.replace(/umphakathi/gi, 'UMPHAKATHI'),
+          title: (p.title || '').replace(/umphakathi/gi, 'UMPHAKATHI'),
           summary: (p.summary || '').replace(/umphakathi/gi, 'UMPHAKATHI'),
           details: (p.details || '').replace(/umphakathi/gi, 'UMPHAKATHI'),
         }));
         setPosts(normalized);
+      })
+      .catch(() => {
+        if (active) setPosts([]);
       })
       .finally(() => {
         if (active) setLoading(false);

@@ -37,7 +37,7 @@ export function isValidUuid(id: string | null | undefined): boolean {
   return Boolean(id && UUID_REGEX.test(id.trim()));
 }
 
-const STORAGE_PREFIX = 'ossp_store_v9_uuid_';
+const STORAGE_PREFIX = 'ossp_store_v10_uuid_';
 
 // Scrub any stale legacy string-slug mock caches from previous versions
 try {
@@ -53,7 +53,8 @@ try {
           k.startsWith('ossp_store_v5_') ||
           k.startsWith('ossp_store_v6_') ||
           k.startsWith('ossp_store_v7_') ||
-          k.startsWith('ossp_store_v8_'))
+          k.startsWith('ossp_store_v8_') ||
+          k.startsWith('ossp_store_v9_'))
       ) {
         localStorage.removeItem(k);
       }
@@ -877,7 +878,19 @@ export async function createPendingOrder(input: CreateOrderInput): Promise<Order
 
   if (supabase) {
     const { data, error } = await supabase.from('orders').insert(orderPayload).select('*').single();
-    if (error) throw error;
+    if (error) {
+      // If a preview merch item is not yet persisted in catalogue_items, retry cleanly with null FK
+      if (error.code === '23503' && orderPayload.catalogue_item_id !== null) {
+        const retry = await supabase
+          .from('orders')
+          .insert({ ...orderPayload, catalogue_item_id: null })
+          .select('*')
+          .single();
+        if (retry.error) throw retry.error;
+        return retry.data as Order;
+      }
+      throw error;
+    }
     return data as Order;
   }
 

@@ -250,6 +250,12 @@ export function NewsAdminTab({ posts, onRefresh }: Props) {
       )}
 
       {/* Existing News Posters */}
+      {posts.length === 0 ? (
+        <div className="border border-[#E5E5E5] bg-white p-8 text-center text-sm text-[#737373]">
+          No custom news posters published in Supabase yet. Click{' '}
+          <strong>Upload News Poster</strong> above to add an Open Call or Job flyer.
+        </div>
+      ) : (
       <div className="divide-y divide-[#E5E5E5] border border-[#E5E5E5] bg-white">
         {posts.map((post) => (
           <div
@@ -269,7 +275,7 @@ export function NewsAdminTab({ posts, onRefresh }: Props) {
                     {post.published ? 'Live' : 'Hidden'}
                   </Badge>
                   <Badge variant="muted" className="capitalize">
-                    {post.category.replace('_', ' ')}
+                    {(post.category || 'studio_news').replace('_', ' ')}
                   </Badge>
                 </div>
                 <p className="text-xs text-[#737373]">
@@ -299,9 +305,13 @@ export function NewsAdminTab({ posts, onRefresh }: Props) {
                 variant="subtle"
                 onClick={async () => {
                   if (!window.confirm(`Delete "${post.title}" from News?`)) return;
-                  await deleteNewsPost(post.id);
-                  toast.success('News poster deleted.');
-                  await onRefresh();
+                  try {
+                    await deleteNewsPost(post.id);
+                    toast.success('News poster deleted.');
+                    await onRefresh();
+                  } catch (err) {
+                    toast.error((err as Error).message || 'Could not delete news poster.');
+                  }
                 }}
                 className="text-[#991B1B]"
                 aria-label="Delete news poster"
@@ -312,6 +322,7 @@ export function NewsAdminTab({ posts, onRefresh }: Props) {
           </div>
         ))}
       </div>
+      )}
     </div>
   );
 }

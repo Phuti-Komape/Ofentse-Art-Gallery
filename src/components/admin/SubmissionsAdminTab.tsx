@@ -255,7 +255,7 @@ export function SubmissionsAdminTab({ submissions, onRefresh }: Props) {
               onChange={(e) => setPublishImmediately(e.target.checked)}
               className="h-4 w-4 accent-[#111111]"
             />
-            <span>Publish directly to the /artwork shop as Available</span>
+            <span>Publish directly to the /shop catalogue as Available</span>
           </label>
 
           <div className="flex justify-end gap-3">
@@ -337,7 +337,7 @@ export function SubmissionsAdminTab({ submissions, onRefresh }: Props) {
                 {sub.review_status === 'published' ? (
                   <div className="inline-flex items-center gap-1.5 text-xs font-medium text-[#111111]">
                     <Check className="h-4 w-4" />
-                    <span>Live in /artwork Catalogue</span>
+                    <span>Live in /shop Catalogue</span>
                   </div>
                 ) : (
                   <div className="space-y-2">
