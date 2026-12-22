@@ -77,7 +77,7 @@ export function ArtistsCuratorsPage() {
                       src={curator.portrait_url}
                       alt={curator.name}
                       loading="lazy"
-                      className="h-full w-full object-cover"
+                      className="h-full w-full object-cover object-[60%_25%]"
                     />
                   </div>
                 </div>

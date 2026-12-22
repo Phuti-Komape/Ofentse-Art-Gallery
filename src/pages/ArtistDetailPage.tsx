@@ -9,6 +9,9 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { Reveal } from '@/components/ui/Reveal';
 import { PosterLightbox } from '@/components/ui/PosterLightbox';
 
+// Toggle to true once dedicated artist catalogue PDFs are uploaded via /admin
+const SHOW_ARTIST_CATALOGUE_DOWNLOAD = false;
+
 function slugifyName(name: string): string {
   return name
     .toLowerCase()
@@ -128,11 +131,17 @@ export function ArtistDetailPage() {
           <div className="grid gap-10 lg:grid-cols-12 lg:items-start">
             <div className="lg:col-span-5">
               <div className="border border-[#E5E5E5] bg-[#FAFAFA] p-3">
-                <div className="aspect-[4/4] w-full overflow-hidden bg-[#F4F4F4]">
+                <div
+                  className={`${
+                    artist.slug === 'umphakathi-2023-artists' ? 'aspect-[4/3]' : 'aspect-[4/5]'
+                  } w-full overflow-hidden bg-[#F4F4F4]`}
+                >
                   <img
                     src={artist.portrait_url}
                     alt={artist.name}
-                    className="h-full w-full object-cover object-top"
+                    className={`h-full w-full object-cover ${
+                      artist.slug === 'umphakathi-2023-artists' ? 'object-center' : 'object-top'
+                    }`}
                   />
                 </div>
               </div>
@@ -158,9 +167,9 @@ export function ArtistDetailPage() {
                 {artist.bio}
               </p>
 
-              {/* Downloadable Artist Catalogue (PDF) */}
-              <div className="flex flex-wrap items-center gap-3 pt-2">
-                {artist.catalogue_pdf_url ? (
+              {/* Downloadable Artist Catalogue (PDF) — hidden until dedicated catalogue PDF is ready */}
+              {SHOW_ARTIST_CATALOGUE_DOWNLOAD && artist.catalogue_pdf_url && (
+                <div className="flex flex-wrap items-center gap-3 pt-2">
                   <Button asChild size="lg">
                     <a
                       href={artist.catalogue_pdf_url}
@@ -172,32 +181,33 @@ export function ArtistDetailPage() {
                       Download Artist Catalogue (PDF)
                     </a>
                   </Button>
-                ) : (
-                  <Button size="lg" variant="subtle" disabled>
-                    <FileDown className="h-4 w-4" />
-                    Artist Catalogue (PDF) Coming Soon
-                  </Button>
-                )}
-              </div>
+                </div>
+              )}
             </div>
           </div>
         </div>
       </section>
 
-      {/* Artist's Works Grid Directly Underneath Name & Bio */}
+      {/* Artist's Artworks Grid Directly Underneath Name & Bio */}
       <section className="mx-auto max-w-gallery px-5 sm:px-8 lg:px-12 py-14 sm:py-20 space-y-10">
         <Reveal>
           <div className="border-b border-[#E5E5E5] pb-4 flex items-baseline justify-between gap-4">
-            <h2 className="font-serif text-3xl text-[#111111]">Selected Works</h2>
-            <span className="text-xs text-[#737373]">
-              {works.length} {works.length === 1 ? 'work' : 'works'} · Click any frame to zoom
-            </span>
+            <h2 className="font-serif text-3xl text-[#111111]">Artworks</h2>
+            {works.length > 0 && (
+              <span className="text-xs text-[#737373]">
+                {works.length} {works.length === 1 ? 'artwork' : 'artworks'} · Click any frame to
+                zoom
+              </span>
+            )}
           </div>
         </Reveal>
 
         {works.length === 0 ? (
-          <div className="border border-[#E5E5E5] bg-white p-12 text-center text-sm text-[#525252]">
-            Selected studio works for {artist.name} will be added shortly.
+          <div className="border border-[#E5E5E5] bg-white px-6 py-16 text-center space-y-2">
+            <p className="font-serif text-2xl text-[#111111]">New artworks coming soon.</p>
+            <p className="text-sm text-[#525252]">
+              Subscribe to our Newsletter below to be notified as new studio works are released.
+            </p>
           </div>
         ) : (
           <div className="grid gap-x-8 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">

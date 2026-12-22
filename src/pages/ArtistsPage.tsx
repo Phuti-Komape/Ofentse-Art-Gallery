@@ -12,8 +12,9 @@ const DIRECTORY_FOLDERS = [
     to: '/artists/roster',
     badge: 'Studio Roster & Collaborators',
     description:
-      'Explore individual artist profiles, biographies, selected studio works, and downloadable PDF artist catalogues.',
-    image: '/assets/artworks/asina-mali-supermarket.jpg',
+      'Explore individual artist profiles, biographies, and contemporary studio artworks.',
+    image: '/assets/artists/ofentse-seshabela-portrait.jpg',
+    objectPosition: 'object-top',
     cta: 'Open Artists Directory',
   },
   {
@@ -23,6 +24,7 @@ const DIRECTORY_FOLDERS = [
     description:
       'Meet the guest and studio curators shaping exhibitions, featuring Nqaba Shakes — Curator of the UMPHAKATHI Group Exhibition.',
     image: '/assets/archive/playshop-5-studio.jpg',
+    objectPosition: 'object-[68%_28%]',
     cta: 'View Curators',
   },
   {
@@ -32,6 +34,7 @@ const DIRECTORY_FOLDERS = [
     description:
       'Practising artists and specialists who led the UMPHAKATHI workshop series, complete with full-size archival playshop posters.',
     image: '/assets/archive/playshop-2-poster.jpg',
+    objectPosition: 'object-top',
     cta: 'View Facilitators & Posters',
   },
 ];
@@ -73,12 +76,12 @@ export function ArtistsPage() {
                 className="group relative flex h-full flex-col border border-[#E5E5E5] bg-white transition-colors duration-300 hover:border-[#111111]"
               >
                 <span className="pointer-events-none absolute inset-x-0 top-0 h-[2px] origin-left scale-x-0 bg-[#111111] transition-transform duration-500 ease-out group-hover:scale-x-100" />
-                <div className="aspect-[4/4] w-full overflow-hidden border-b border-[#E5E5E5] bg-[#F4F4F4]">
+                <div className="aspect-[4/5] w-full overflow-hidden border-b border-[#E5E5E5] bg-[#F4F4F4]">
                   <img
                     src={folder.image}
                     alt={folder.title}
                     loading="lazy"
-                    className="h-full w-full object-cover object-top transition-transform duration-700 ease-out group-hover:scale-[1.03]"
+                    className={`h-full w-full object-cover ${folder.objectPosition} transition-transform duration-700 ease-out group-hover:scale-[1.03]`}
                   />
                 </div>
 

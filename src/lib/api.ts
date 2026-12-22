@@ -37,7 +37,7 @@ export function isValidUuid(id: string | null | undefined): boolean {
   return Boolean(id && UUID_REGEX.test(id.trim()));
 }
 
-const STORAGE_PREFIX = 'ossp_store_v11_uuid_';
+const STORAGE_PREFIX = 'ossp_store_v12_uuid_';
 
 // Scrub any stale legacy string-slug mock caches from previous versions
 try {
@@ -55,7 +55,8 @@ try {
           k.startsWith('ossp_store_v7_') ||
           k.startsWith('ossp_store_v8_') ||
           k.startsWith('ossp_store_v9_') ||
-          k.startsWith('ossp_store_v10_'))
+          k.startsWith('ossp_store_v10_') ||
+          k.startsWith('ossp_store_v11_'))
       ) {
         localStorage.removeItem(k);
       }

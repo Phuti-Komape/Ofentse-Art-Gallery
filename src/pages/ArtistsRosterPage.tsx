@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowLeft, ArrowRight, FileDown } from 'lucide-react';
+import { ArrowLeft, ArrowRight } from 'lucide-react';
 import { fetchArtists } from '@/lib/api';
 import type { Artist } from '@/types/database';
 import { Badge } from '@/components/ui/badge';
@@ -61,8 +61,7 @@ export function ArtistsRosterPage() {
           <div className="max-w-2xl space-y-2">
             <h1 className="font-serif text-4xl sm:text-5xl text-[#111111]">Artists</h1>
             <p className="text-[15px] leading-relaxed text-[#525252]">
-              Select an artist to view their full biography, selected works, and downloadable PDF
-              catalogue.
+              Select an artist to view their full biography and studio artworks.
             </p>
           </div>
         </div>
@@ -86,12 +85,14 @@ export function ArtistsRosterPage() {
                     className="group relative flex h-full flex-col border border-[#E5E5E5] bg-white transition-colors duration-300 hover:border-[#111111]"
                   >
                     <span className="pointer-events-none absolute inset-x-0 top-0 z-10 h-[2px] origin-left scale-x-0 bg-[#111111] transition-transform duration-500 ease-out group-hover:scale-x-100" />
-                    <div className="aspect-[16/11] w-full overflow-hidden border-b border-[#E5E5E5] bg-[#F4F4F4]">
+                    <div className="aspect-[4/5] w-full overflow-hidden border-b border-[#E5E5E5] bg-[#F4F4F4]">
                       <img
                         src={artist.portrait_url}
                         alt={artist.name}
                         loading="lazy"
-                        className="h-full w-full object-cover object-top transition-transform duration-700 ease-out group-hover:scale-[1.03]"
+                        className={`h-full w-full object-cover ${
+                          slug === 'ofentse-seshabela' ? 'object-top' : 'object-center'
+                        } transition-transform duration-700 ease-out group-hover:scale-[1.03]`}
                       />
                     </div>
 
@@ -118,14 +119,7 @@ export function ArtistsRosterPage() {
                       </div>
 
                       <div className="flex items-center justify-between border-t border-[#E5E5E5] pt-4 text-xs font-medium text-[#111111]">
-                        <span className="inline-flex items-center gap-2">
-                          <span>View Profile &amp; Works</span>
-                          {artist.catalogue_pdf_url && (
-                            <span className="inline-flex items-center gap-1 text-[#737373] font-normal">
-                              · <FileDown className="h-3 w-3" /> PDF
-                            </span>
-                          )}
-                        </span>
+                        <span>View Profile &amp; Artworks</span>
                         <ArrowRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1.5" />
                       </div>
                     </div>
